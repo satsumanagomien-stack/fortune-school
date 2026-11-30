@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers（静的アセットのみ）の設定
+  // 公開フォルダは ./public。ビルド不要。
+  "name": "fortune-school",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
