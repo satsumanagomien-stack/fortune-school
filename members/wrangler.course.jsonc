@@ -1,0 +1,21 @@
+{
+  // 本講座用（ベーシック／スタンダード／プロフェッショナルの受講者が入れる）
+  // Cloudflare の「Workers → 作成 → リポジトリをインポート」で使う設定：
+  //   ルートディレクトリ: members
+  //   デプロイコマンド:   npx wrangler deploy -c wrangler.course.jsonc
+  "name": "astro-course",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "keep_vars": true,
+  "vars": { "AREA": "course" }
+  // ,"stream": { "binding": "STREAM" }
+}

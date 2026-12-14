@@ -21,6 +21,15 @@ wrangler.jsonc          Cloudflare Workers（静的アセット）設定
 
 カード番号：00〜21 大アルカナ／22〜35 ワンド／36〜49 カップ／50〜63 ソード／64〜77 ペンタクル（各スートはエース〜10、ペイジ、ナイト、クイーン、キングの順）。
 
+## 星札クロスリーディング講座（受講者専用・ログイン制）
+
+`members/` は有料講座の受講ページです。上の公開サイトとは別の Worker として動き、Cloudflare Access のログインを通った人だけが見られます。
+
+- `astro-trial`（体験コースのみ）と `astro-course`（本講座すべて）の2つを、同じフォルダから `wrangler.trial.jsonc` / `wrangler.course.jsonc` でデプロイします
+- 動画は Cloudflare Stream の署名付きURLで配信（ダウンロード不可）。動画IDは `members/public/assets/videos.json` に入れます
+- 設定と受講者登録のやり方は `members/設定と受講者登録の手順.md` を見てください
+- ローカル確認：`powershell -ExecutionPolicy Bypass -File tools\serve.ps1 -Port 8789 -Dir ..\members\public` → http://localhost:8789/trial/01
+
 ## 講座の追加・編集
 
 1. `public/<レベル>/0N.html` を編集（既存ファイルをコピーすると楽です）。`<main class="lesson" data-lesson="b1">` の ID で講座を識別します。

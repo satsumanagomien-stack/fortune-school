@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>体験コース｜星札クロスリーディング講座</title>
+<link rel="icon" href="/cards/17.webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&family=Zen+Old+Mincho:wght@600;700&display=swap">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/members.js" defer></script>
+</head>
+<body>
+<section class="hero"><div class="inner">
+<div>
+<h1>体験コースへようこそ</h1>
+<p>星札クロスリーディング講座の第1章から、最初の3レッスンを受講いただけます。タロットのカードと西洋占星術の星が、どのようにつながっているのかを体験してください。</p>
+<p>所要時間は合計で約40分です。途中でやめても、同じURLからいつでも続きを受講できます。</p>
+</div>
+<div class="hero-cards"><img src="/cards/19.webp" alt="" width="140" height="210"><img src="/cards/17.webp" alt="" width="140" height="210"><img src="/cards/18.webp" alt="" width="140" height="210"></div>
+</div></section>
+
+<div class="wrap">
+<h2 class="section-title">レッスン一覧</h2>
+<ol class="lesson-list">
+<li><a href="/trial/01.html"><span class="n">1</span><span><span class="t">はじめに：タロットと星はなぜ組み合わせられるのか</span><span class="d">2つの体系がつながる理由と、この講座の進め方</span></span></a></li>
+<li><a href="/trial/02.html"><span class="n">2</span><span><span class="t">大アルカナ22枚と星の対応</span><span class="d">エレメント3枚・惑星7枚・星座12枚に分けて覚える</span></span></a></li>
+<li><a href="/trial/03.html"><span class="n">3</span><span><span class="t">体験ワーク：1枚引きを星で照らす</span><span class="d">自分の太陽星座とカードを照らし合わせ、共鳴スコアを出す</span></span></a></li>
+</ol>
+<h2 class="section-title">プレゼント：あなたの星座のカード</h2>
+<div class="box goals">
+<p>お申し込み特典として、あなたの誕生星座に対応する大アルカナ1枚の画像をお贈りします（デジタル版のみで、現物のお届けはありません）。誕生日を選ぶとカードが表示されます。スマートフォンは画像を長押し、パソコンは右クリックで保存して、待ち受けなどにお使いください（個人での利用に限ります）。</p>
+<p><label for="gm">誕生月</label> <select id="gm"></select> <label for="gd">誕生日</label> <select id="gd"></select></p>
+<div id="gcard" style="display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;align-items:center"></div>
+</div>
+<div class="cta">
+<h3 style="margin-top:0">本講座へのお申し込み</h3>
+<p>体験コースの受講後14日以内に本講座へお申し込みいただくと、体験講座の受講料（3,300円）を全額差し引きます。</p>
+<a class="btn" id="lp" href="#" target="_blank" rel="noopener">本講座のご案内を見る</a>
+</div>
+</div>
+<script>
+document.getElementById("lp").href="https://claude.ai/artifact/ARdeb584YFKHCU1jpW7HsR";
+(function(){
+  // 星座の始まりの日（おおよそ）と、対応する大アルカナ
+  var S=[["牡羊座",3,21,4,"皇帝"],["牡牛座",4,20,5,"教皇"],["双子座",5,21,6,"恋人"],["蟹座",6,22,7,"戦車"],["獅子座",7,23,8,"力"],["乙女座",8,23,9,"隠者"],
+         ["天秤座",9,23,11,"正義"],["蠍座",10,24,13,"死神"],["射手座",11,23,14,"節制"],["山羊座",12,22,15,"悪魔"],["水瓶座",1,20,17,"星"],["魚座",2,19,18,"月"]];
+  var gm=document.getElementById("gm"), gd=document.getElementById("gd"), out=document.getElementById("gcard");
+  for(var m=1;m<=12;m++) gm.add(new Option(m+"月",m));
+  for(var d=1;d<=31;d++) gd.add(new Option(d+"日",d));
+  // その月の境目の日より前なら前の星座、以降ならその月に始まる星座
+  function sign(m,d){for(var i=0;i<12;i++){if(S[i][1]===m) return d>=S[i][2]?S[i]:S[(i+11)%12];} return S[0];}
+  function show(){var s=sign(+gm.value,+gd.value), n=("0"+s[3]).slice(-2);
+    out.innerHTML='<img src="/cards/'+n+'.webp" alt="'+s[4]+'のカード" width="400" height="600" style="border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)"><div><p style="margin:0">あなたの星座は<strong>'+s[0]+'</strong>。対応するカードは<strong>'+s[4]+'</strong>です。</p><p style="margin:8px 0 0;font-size:.9rem">星座の境目の日に生まれた方は、出生時刻によって隣の星座になる場合があります。</p></div>';}
+  gm.value=1; gd.value=1; gm.onchange=gd.onchange=show; show();
+})();
+</script>
+</body>
+</html>

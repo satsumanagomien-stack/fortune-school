@@ -1,7 +1,7 @@
 # ローカル確認用の簡易サーバー（Node.js や Python がなくても動きます）
 # 使い方: powershell -ExecutionPolicy Bypass -File tools\serve.ps1  → http://localhost:8788/
-param([int]$Port = 8788)
-$root = (Resolve-Path (Join-Path $PSScriptRoot '..\public')).Path
+param([int]$Port = 8788, [string]$Dir = '..\public')
+$root = (Resolve-Path (Join-Path $PSScriptRoot $Dir)).Path
 $types = @{ '.html'='text/html; charset=utf-8'; '.css'='text/css; charset=utf-8'; '.js'='text/javascript; charset=utf-8';
   '.webp'='image/webp'; '.png'='image/png'; '.jpg'='image/jpeg'; '.svg'='image/svg+xml'; '.json'='application/json'; '.txt'='text/plain; charset=utf-8' }
 $listener = New-Object System.Net.HttpListener
