@@ -208,7 +208,7 @@
     c.ls.forEach(function (l, i) {
       if (typeof l[1] === "string") return;
       html += '<section id="l' + (i + 1) + '"><h2>' + n + "-" + (i + 1) + " " + esc(l[0]) + "</h2>" +
-        '<div class="video" data-l="c' + n + "-" + (i + 1) + '"></div>' +
+        (/テスト/.test(l[0]) ? "" : '<div class="video" data-l="c' + n + "-" + (i + 1) + '"></div>') +
         '<div class="box point"><p class="box-title">このレッスンの要点</p><ul>' + l[1].map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></div>" +
         '<div class="box work"><p class="box-title">ワーク</p><p>' + esc(l[2]) + "</p></div></section>";
     });
