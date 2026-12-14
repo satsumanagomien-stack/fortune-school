@@ -224,6 +224,69 @@
     chap.parentNode.insertBefore(layout2, chap);
     layout2.appendChild(side2);
     layout2.appendChild(chap);
+    loadChapterText(n);
+  }
+
+  // ---- 本講座：本文（/course/text/cN.html の <section data-l="cN-M">）を各レッスンに差し込む ----
+  function loadChapterText(n) {
+    fetch("/course/text/c" + n + ".html", { credentials: "same-origin" })
+      .then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (t) {
+        if (!t) return;
+        var doc = new DOMParser().parseFromString(t, "text/html");
+        doc.querySelectorAll("section[data-l]").forEach(function (s) {
+          var i = s.getAttribute("data-l").split("-")[1];
+          var sec = document.getElementById("l" + i);
+          if (!sec) return;
+          var body = el("div", { "class": "lesson-body" }, s.innerHTML);
+          var pt = sec.querySelector(".box.point");
+          sec.insertBefore(body, pt);
+          if (pt) pt.querySelector(".box-title").textContent = "このレッスンのまとめ";
+        });
+        mountTests(document.getElementById("chapter"));
+        if (location.hash) { var target = document.getElementById(location.hash.slice(1)); if (target) target.scrollIntoView(); }
+      })
+      .catch(function () { });
+  }
+
+  // ---- 確認テスト：<div class="test"> の中の <fieldset class="q" data-a="正解の番号"> を採点する ----
+  function mountTests(root) {
+    root.querySelectorAll(".test").forEach(function (box) {
+      if (box.dataset.ready) return;
+      box.dataset.ready = "1";
+      var qs = box.querySelectorAll(".q");
+      var tid = Math.random().toString(36).slice(2, 7);
+      qs.forEach(function (q, qi) {
+        q.querySelectorAll("input").forEach(function (inp) { inp.type = "radio"; inp.name = "t" + tid + "_" + qi; });
+      });
+      var bar = el("div", { "class": "test-bar" }, '<button type="button" class="test-btn">採点する</button><p class="test-score" aria-live="polite"></p>');
+      box.appendChild(bar);
+      var btn = bar.querySelector("button"), score = bar.querySelector(".test-score");
+      btn.addEventListener("click", function () {
+        if (box.classList.contains("graded")) {
+          box.classList.remove("graded");
+          qs.forEach(function (q) { q.classList.remove("ok", "ng"); q.querySelectorAll("input").forEach(function (i) { i.checked = false; }); });
+          btn.textContent = "採点する"; score.textContent = "";
+          box.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+        var right = 0, blank = 0;
+        qs.forEach(function (q) {
+          var c = q.querySelector("input:checked");
+          if (!c) blank++;
+          var ok = c && c.value === q.dataset.a;
+          if (ok) right++;
+          q.classList.toggle("ok", !!ok);
+          q.classList.toggle("ng", !ok);
+        });
+        if (blank && !confirm("まだ答えていない問題が " + blank + " 問あります。採点しますか？")) return;
+        box.classList.add("graded");
+        var pass = right >= Math.ceil(qs.length * 0.8);
+        score.innerHTML = "<b>" + right + " / " + qs.length + " 問正解</b>　" + (pass ? "合格です。次の章へ進みましょう。" : "8割以上で合格です。解説を読んで、もう一度挑戦しましょう。");
+        score.className = "test-score " + (pass ? "pass" : "retry");
+        btn.textContent = "もう一度解く";
+      });
+    });
   }
 
   mountVideos(document);

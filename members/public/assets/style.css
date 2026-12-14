@@ -242,3 +242,25 @@ td.c, th.c { text-align: center; }
 .corr-grid figure { margin: 0; font-size: .8rem; line-height: 1.5; text-align: center; color: var(--muted); }
 .corr-grid img { border-radius: 8px; box-shadow: var(--shadow); display: block; margin-bottom: 4px; }
 .corr-grid b { color: var(--ink); display: block; }
+
+/* ---- 本講座の本文と確認テスト ---- */
+.lesson-body { margin: 8px 0 20px; }
+.lesson-body > h3:first-child { margin-top: 8px; }
+.test { margin: 16px 0 24px; }
+.test .q { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 14px 18px 12px; margin: 0 0 14px; }
+.test .q legend { font-weight: 700; padding: 0 6px; line-height: 1.6; }
+.test .q label { display: flex; gap: 10px; align-items: flex-start; padding: 6px 8px; border-radius: 8px; cursor: pointer; line-height: 1.6; }
+.test .q label:hover { background: var(--surface-2); }
+.test .q input { margin-top: .45em; flex: none; accent-color: var(--accent); }
+.test .exp { display: none; margin: 8px 0 2px; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); font-size: .93rem; }
+.test.graded .exp { display: block; }
+.test.graded .q.ok { border-color: var(--ok); background: var(--ok-soft); }
+.test.graded .q.ng { border-color: var(--warn); background: var(--warn-soft); }
+.test.graded .q.ok legend::after { content: "　○ 正解"; color: var(--ok); }
+.test.graded .q.ng legend::after { content: "　× もう一度"; color: var(--warn); }
+.test-bar { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin-top: 8px; }
+.test-btn { font: inherit; font-weight: 700; color: #fff; background: var(--accent); border: 0; border-radius: 999px; padding: 10px 26px; cursor: pointer; }
+.test-btn:hover { filter: brightness(1.08); }
+.test-score { margin: 0; }
+.test-score.pass b { color: var(--ok); }
+.test-score.retry b { color: var(--warn); }
