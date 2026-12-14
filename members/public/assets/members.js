@@ -258,6 +258,10 @@
       var tid = Math.random().toString(36).slice(2, 7);
       qs.forEach(function (q, qi) {
         q.querySelectorAll("input").forEach(function (inp) { inp.type = "radio"; inp.name = "t" + tid + "_" + qi; });
+        // 正解の位置が規則的にならないよう、選択肢の順番を毎回入れ替える
+        var labels = Array.prototype.slice.call(q.querySelectorAll("label")), exp = q.querySelector(".exp");
+        for (var i = labels.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = labels[i]; labels[i] = labels[j]; labels[j] = x; }
+        labels.forEach(function (lb) { q.insertBefore(lb, exp); });
       });
       var bar = el("div", { "class": "test-bar" }, '<button type="button" class="test-btn">採点する</button><p class="test-score" aria-live="polite"></p>');
       box.appendChild(bar);
@@ -282,7 +286,7 @@
         if (blank && !confirm("まだ答えていない問題が " + blank + " 問あります。採点しますか？")) return;
         box.classList.add("graded");
         var pass = right >= Math.ceil(qs.length * 0.8);
-        score.innerHTML = "<b>" + right + " / " + qs.length + " 問正解</b>　" + (pass ? "合格です。次の章へ進みましょう。" : "8割以上で合格です。解説を読んで、もう一度挑戦しましょう。");
+        score.innerHTML = "<b>" + right + " / " + qs.length + " 問正解</b>　" + (pass ? (/[?&]c=8(&|$)/.test(location.search) ? "合格です。修了の手続きに進みましょう。" : "合格です。次の章へ進みましょう。") : "8割以上で合格です。解説を読んで、もう一度挑戦しましょう。");
         score.className = "test-score " + (pass ? "pass" : "retry");
         btn.textContent = "もう一度解く";
       });
