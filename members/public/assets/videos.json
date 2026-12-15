@@ -2,7 +2,7 @@
   "_説明": "customer に Cloudflare Stream の顧客コード（customer-XXXX.cloudflarestream.com の XXXX 部分）、各レッスンの id に動画ID（32文字）を入れます。空のままなら「動画は準備中」と表示されます。",
   "customer": "hls5d6bn55aw9pe8",
   "_補講の説明": "hoko_start に補講1本目の公開日（毎月1日か15日、例 2027-01-01）を入れると、補講は slot の順に毎月1日・15日（日本時間0時）に1本ずつ自動で公開されます。空のままなら補講はすべて「準備中」です。",
-  "hoko_start": "",
+  "hoko_start": "2026-12-01",
   "lessons": {
     "t1": { "area": "trial", "id": "4da244da9fed9e686ef5d5111cf9825c" },
     "t2": { "area": "trial", "id": "b4cb5e420862a62df90b621983e1c1c6" },
@@ -52,7 +52,7 @@
     "c8-4": { "area": "course", "id": "d7ccb6922cb06998216730c76d08daac" },
     "c8-5": { "area": "course", "id": "eda44f2686a719eedc73cc649095fa99" },
     "c8-6": { "area": "course", "id": "" },
-    "h1": { "area": "course", "plan": "standard", "slot": 1, "id": "" },
+    "h1": { "area": "course", "plan": "standard", "slot": 1, "id": "38b7101ad0d3323b1b6e5aafb7ef7654" },
     "h2": { "area": "course", "plan": "standard", "slot": 2, "id": "" },
     "h3": { "area": "course", "plan": "standard", "slot": 3, "id": "" },
     "h4": { "area": "course", "plan": "standard", "slot": 4, "id": "" },
