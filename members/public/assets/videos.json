@@ -49,6 +49,18 @@
     "c8-3": { "area": "course", "id": "c274652f2540bc8097890521a89622d8" },
     "c8-4": { "area": "course", "id": "d7ccb6922cb06998216730c76d08daac" },
     "c8-5": { "area": "course", "id": "eda44f2686a719eedc73cc649095fa99" },
-    "c8-6": { "area": "course", "id": "" }
+    "c8-6": { "area": "course", "id": "" },
+    "h1": { "area": "course", "plan": "standard", "id": "" },
+    "h2": { "area": "course", "plan": "standard", "id": "" },
+    "h3": { "area": "course", "plan": "standard", "id": "" },
+    "h4": { "area": "course", "plan": "standard", "id": "" },
+    "h5": { "area": "course", "plan": "standard", "id": "" },
+    "h6": { "area": "course", "plan": "standard", "id": "" },
+    "h7": { "area": "course", "plan": "pro", "id": "" },
+    "h8": { "area": "course", "plan": "pro", "id": "" },
+    "h9": { "area": "course", "plan": "pro", "id": "" },
+    "h10": { "area": "course", "plan": "pro", "id": "" },
+    "h11": { "area": "course", "plan": "pro", "id": "" },
+    "h12": { "area": "course", "plan": "pro", "id": "" }
   }
 }

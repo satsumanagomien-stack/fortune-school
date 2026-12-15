@@ -269,3 +269,6 @@ td.c, th.c { text-align: center; }
 .pdf-list a:hover { border-color: var(--accent); }
 .pdf-list b { color: var(--accent); }
 .pdf-list small { color: var(--muted); }
+.hoko-item { margin: 0 0 32px; }
+.hoko-item h3 { margin-bottom: 4px; }
+[hidden] { display: none !important; }

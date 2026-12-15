@@ -146,6 +146,12 @@
 
   fetch("/api/me").then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
     if (me && me.email) document.getElementById("who").textContent = "ログイン中：" + me.email;
+    if (me && (me.plan === "standard" || me.plan === "pro")) {
+      var hb = document.getElementById("hoko-box");
+      if (hb) hb.hidden = false;
+    }
+    var hl = document.getElementById("hoko");
+    if (hl && me) renderHoko(hl, me.plan);
   }).catch(function () {});
 
   // ---- 動画 ----
@@ -153,7 +159,7 @@
     root.querySelectorAll(".video[data-l]").forEach(function (box) {
       box.innerHTML = '<div class="video-msg">動画を読み込んでいます…</div>';
       fetch("/api/video?l=" + encodeURIComponent(box.dataset.l)).then(function (r) { return r.json(); }).then(function (v) {
-        if (v.status !== "ok") { box.innerHTML = '<div class="video-msg">このレッスンの動画は準備中です。公開までテキストで学習を進めてください。</div>'; return; }
+        if (v.status !== "ok") { box.innerHTML = '<div class="video-msg">' + esc(box.dataset.wait || "このレッスンの動画は準備中です。公開までテキストで学習を進めてください。") + "</div>"; return; }
         box.innerHTML = "";
         var f = el("iframe", { src: v.src, allow: "accelerometer; gyroscope; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: "", title: "レッスン動画", loading: "lazy" });
         box.appendChild(f);
@@ -164,6 +170,32 @@
         box.innerHTML = '<div class="video-msg">このレッスンの動画は準備中です。公開までテキストで学習を進めてください。</div>';
       });
     });
+  }
+
+  // ---- 補講動画（スタンダード：1〜6、プロ：1〜12）----
+  var HOKO = [
+    ["大アルカナ22枚と星の覚え方", "エレメント・惑星・星座の3グループでまとめて覚えるコツ", "第1章"],
+    ["12星座をカードにつなぐ", "エレメントとクオリティから、星座と数札を結ぶ読み方", "第2章"],
+    ["数札36枚を日付で読む", "デカンの日付を使って「いつごろ」を読む実例", "第3章"],
+    ["コートカードの読み分け", "同じカードを人物・性格・時期のどれで読むかの判断", "第4章"],
+    ["自分のパーソナルカードを出す", "太陽・月・ASCからカードを出す手順を実演", "第5章"],
+    ["時期の出し方 実例編", "月相と天体の周期から「何月ごろ」と答えるまで", "第6章"],
+    ["7天体スプレッド実例① 恋愛", "1件の鑑定を最初から最後まで解説", "第7章"],
+    ["7天体スプレッド実例② 仕事", "恋愛との読みの違いも含めて解説", "第7章"],
+    ["共鳴スコアと確度の迷いどころ", "判定が分かれやすいカードの並びを解説", "第7章"],
+    ["添削で多い直しどころ", "よくある直しどころを、個人が分からない形で紹介", "第8章"],
+    ["鑑定文の伝え方 実例編", "同じ結果を、不安をあおらずに伝える書き方", "第8章"],
+    ["的中ログで伸び続ける", "ログの振り返り方と、修了後の練習の続け方", "第8章"]
+  ];
+  function renderHoko(root, plan) {
+    var item = function (h, i) {
+      return '<section class="hoko-item"><h3>補講' + (i + 1) + "　" + esc(h[0]) + '</h3><p class="meta">' + esc(h[1]) + "（" + esc(h[2]) + "の補足）</p>" +
+        '<div class="video" data-l="h' + (i + 1) + '" data-wait="この補講は準備中です。公開をお待ちください。"></div></section>';
+    };
+    var html = "<h2>スタンダード・プロフェッショナル（全6本）</h2>" + HOKO.slice(0, 6).map(item).join("");
+    if (plan === "pro") html += "<h2>プロフェッショナル（後半6本）</h2>" + HOKO.slice(6).map(function (h, i) { return item(h, i + 6); }).join("");
+    root.innerHTML = html;
+    mountVideos(root);
   }
 
   // ---- 体験コースの各レッスン ----

@@ -14,6 +14,23 @@
 
 const TRIAL_PATHS = ["/trial/", "/assets/", "/cards/"];
 
+// プラン：本講座のログインは1つ（Access の「受講者（本講座）」）のまま、
+// スタンダード・プロの人だけ、Worker の変数に書いたメールアドレスの一覧で見分けます。
+//   STANDARD_EMAILS … スタンダードの人（カンマか改行で区切る）
+//   PRO_EMAILS      … プロフェッショナルの人
+// どちらにも無い人はベーシックとして扱います。
+const RANK = { trial: 0, basic: 1, standard: 2, pro: 3 };
+const PLAN_PATHS = [["/course/hoko", "standard"]]; // 補講動画のページ
+
+function planOf(email, env, area) {
+  if (area !== "course") return "trial";
+  const e = String(email).trim().toLowerCase();
+  const has = (v) => String(v || "").toLowerCase().split(/[\s,、;]+/).includes(e);
+  if (has(env.PRO_EMAILS)) return "pro";
+  if (has(env.STANDARD_EMAILS)) return "standard";
+  return "basic";
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -23,13 +40,18 @@ export default {
 
     const area = env.AREA === "course" ? "course" : "trial";
     const path = url.pathname;
+    const plan = planOf(email, env, area);
 
     if (path === "/") return Response.redirect(new URL(area === "course" ? "/course/" : "/trial/", url), 302);
-    if (path === "/api/video") return video(url, env, area, email);
-    if (path === "/api/me") return json({ email, area });
+    if (path === "/api/video") return video(url, env, area, email, plan);
+    if (path === "/api/me") return json({ email, area, plan });
 
     if (area === "trial" && !TRIAL_PATHS.some((p) => path.startsWith(p)) && path !== "/trial") {
       return Response.redirect(new URL("/trial/", url), 302);
+    }
+    const need = PLAN_PATHS.find(([p]) => path.startsWith(p));
+    if (need && RANK[plan] < RANK[need[1]]) {
+      return page(403, "このページはご利用のプランに含まれていません", "補講動画は、スタンダード・プロフェッショナルの方向けのページです。プランについてのご質問は、案内メールの連絡先までお問い合わせください。<br><a href=\"/course/\">目次に戻る</a>");
     }
 
     const res = await env.ASSETS.fetch(request);
@@ -44,7 +66,7 @@ export default {
 // ---- 動画 ----------------------------------------------------------------
 const protectedIds = new Set();
 
-async function video(url, env, area, email) {
+async function video(url, env, area, email, plan) {
   const key = url.searchParams.get("l") || "";
   const cfgRes = await env.ASSETS.fetch(new Request(new URL("/assets/videos.json", url)));
   if (!cfgRes.ok) return json({ status: "error" }, 500);
@@ -52,6 +74,7 @@ async function video(url, env, area, email) {
   const item = cfg.lessons && cfg.lessons[key];
   if (!item) return json({ status: "notfound" }, 404);
   if (area === "trial" && item.area !== "trial") return json({ status: "forbidden" }, 403);
+  if (item.plan && !(RANK[plan] >= RANK[item.plan])) return json({ status: "forbidden" }, 403);
   if (!item.id) return json({ status: "pending" });
   if (!/^[a-f0-9]{32}$/.test(item.id) || !/^[a-z0-9]+$/.test(cfg.customer || "")) return json({ status: "config" }, 500);
   if (!env.STREAM) return json({ status: "pending" });
