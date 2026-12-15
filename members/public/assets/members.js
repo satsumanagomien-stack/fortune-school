@@ -159,6 +159,7 @@
     root.querySelectorAll(".video[data-l]").forEach(function (box) {
       box.innerHTML = '<div class="video-msg">動画を読み込んでいます…</div>';
       fetch("/api/video?l=" + encodeURIComponent(box.dataset.l)).then(function (r) { return r.json(); }).then(function (v) {
+        if (v.status === "scheduled" && v.from) { var p = v.from.split("-"); box.innerHTML = '<div class="video-msg">' + (+p[1]) + "月" + (+p[2]) + "日に公開します。</div>"; return; }
         if (v.status !== "ok") { box.innerHTML = '<div class="video-msg">' + esc(box.dataset.wait || "このレッスンの動画は準備中です。公開までテキストで学習を進めてください。") + "</div>"; return; }
         box.innerHTML = "";
         var f = el("iframe", { src: v.src, allow: "accelerometer; gyroscope; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: "", title: "レッスン動画", loading: "lazy" });

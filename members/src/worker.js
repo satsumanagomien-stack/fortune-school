@@ -75,6 +75,12 @@ async function video(url, env, area, email, plan) {
   if (!item) return json({ status: "notfound" }, 404);
   if (area === "trial" && item.area !== "trial") return json({ status: "forbidden" }, 403);
   if (item.plan && !(RANK[plan] >= RANK[item.plan])) return json({ status: "forbidden" }, 403);
+  if (item.slot) {
+    // 補講：hoko_start から毎月1日・15日に1本ずつ公開（日本時間0時）
+    const from = slotDate(cfg.hoko_start, item.slot);
+    if (!from) return json({ status: "pending" });
+    if (Date.now() < from.at) return json({ status: "scheduled", from: from.day });
+  }
   if (!item.id) return json({ status: "pending" });
   if (!/^[a-f0-9]{32}$/.test(item.id) || !/^[a-z0-9]+$/.test(cfg.customer || "")) return json({ status: "config" }, 500);
   if (!env.STREAM) return json({ status: "pending" });
@@ -86,6 +92,14 @@ async function video(url, env, area, email, plan) {
   }
   const token = await env.STREAM.video(item.id).generateToken();
   return json({ status: "ok", src: `https://customer-${cfg.customer}.cloudflarestream.com/${token}/iframe`, email });
+}
+
+function slotDate(start, slot) {
+  const m = /^(\d{4})-(\d{2})-(01|15)$/.exec(String(start || ""));
+  if (!m) return null;
+  const n = (m[3] === "15" ? 1 : 0) + (slot - 1);
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1 + Math.floor(n / 2), n % 2 ? 15 : 1));
+  return { at: d.getTime() - 9 * 3600e3, day: d.toISOString().slice(0, 10) };
 }
 
 // ---- Cloudflare Access の署名確認 -----------------------------------------
