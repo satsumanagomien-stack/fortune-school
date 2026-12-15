@@ -264,3 +264,8 @@ td.c, th.c { text-align: center; }
 .test-score { margin: 0; }
 .test-score.pass b { color: var(--ok); }
 .test-score.retry b { color: var(--warn); }
+.pdf-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 10px; }
+.pdf-list a { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-decoration: none; color: inherit; }
+.pdf-list a:hover { border-color: var(--accent); }
+.pdf-list b { color: var(--accent); }
+.pdf-list small { color: var(--muted); }
