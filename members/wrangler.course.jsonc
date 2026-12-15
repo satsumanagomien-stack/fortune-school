@@ -18,4 +18,6 @@
   "keep_vars": true,
   "vars": { "AREA": "course" }
   ,"stream": { "binding": "STREAM" }
+  // 受講者の進み具合（本講座のみ）
+  ,"d1_databases": [{ "binding": "DB", "database_name": "astro-progress", "database_id": "d4c1bc72-483a-404d-9916-e58142c561a0" }]
 }

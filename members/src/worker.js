@@ -32,7 +32,7 @@ function planOf(email, env, area) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     const email = await verifyAccess(request, env);
@@ -45,6 +45,8 @@ export default {
     if (path === "/") return Response.redirect(new URL(area === "course" ? "/course/" : "/trial/", url), 302);
     if (path === "/api/video") return video(url, env, area, email, plan);
     if (path === "/api/me") return json({ email, area, plan });
+    if (path === "/api/progress" && request.method === "POST") return saveProgress(request, env, email, area);
+    if (path === "/admin" || path.startsWith("/admin/")) return admin(request, env, email, url);
 
     if (area === "trial" && !TRIAL_PATHS.some((p) => path.startsWith(p)) && path !== "/trial") {
       return Response.redirect(new URL("/trial/", url), 302);
@@ -59,6 +61,7 @@ export default {
     out.headers.set("X-Robots-Tag", "noindex, nofollow");
     out.headers.set("Referrer-Policy", "same-origin");
     if ((out.headers.get("Content-Type") || "").includes("text/html")) out.headers.set("Cache-Control", "private, no-store");
+    if (area === "course" && env.DB && res.ok && (out.headers.get("Content-Type") || "").includes("text/html")) ctx.waitUntil(touch(env, email));
     return out;
   },
 };
@@ -151,4 +154,72 @@ function page(status, title, msg) {
   const html = `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
 <body style="font-family:sans-serif;max-width:560px;margin:80px auto;padding:0 16px;line-height:1.9"><h1 style="font-size:22px">${title}</h1><p>${msg}</p></body></html>`;
   return new Response(html, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
+// ---- 進み具合の記録（本講座のみ。D1 データベース DB）----------------------
+// users    … 受講者ごとの初回・最終アクセス日時と訪問回数
+// progress … 開いた章（ch1〜ch8）、合格した確認テスト（test1〜test8）、補講ページ（hoko）
+// reminders… 催促メールを送ったと記録した日時
+const ITEM = /^(ch[1-8]|test[1-8]|hoko)$/;
+
+async function touch(env, email) {
+  const now = Date.now();
+  try {
+    await env.DB.prepare("INSERT INTO users (email, first_at, last_at, visits) VALUES (?1, ?2, ?2, 1) ON CONFLICT(email) DO UPDATE SET last_at = ?2, visits = visits + 1").bind(email.toLowerCase(), now).run();
+  } catch {}
+}
+
+async function saveProgress(request, env, email, area) {
+  if (area !== "course" || !env.DB) return json({ ok: false });
+  let item = "";
+  try { item = String((await request.json()).item || ""); } catch {}
+  if (!ITEM.test(item)) return json({ ok: false }, 400);
+  const now = Date.now();
+  await env.DB.prepare("INSERT INTO progress (email, item, first_at, last_at) VALUES (?1, ?2, ?3, ?3) ON CONFLICT(email, item) DO UPDATE SET last_at = ?3").bind(email.toLowerCase(), item, now).run();
+  return json({ ok: true });
+}
+
+// ---- 管理ページ（ADMIN_EMAILS に書いた人だけ）-------------------------------
+function isAdmin(email, env) {
+  const e = String(email).trim().toLowerCase();
+  return String(env.ADMIN_EMAILS || "").toLowerCase().split(/[\s,、;]+/).includes(e);
+}
+
+async function admin(request, env, email, url) {
+  if (!isAdmin(email, env) || !env.DB) return page(404, "ページが見つかりません", "<a href=\"/course/\">目次に戻る</a>");
+  if (request.method === "POST") {
+    const form = await request.formData();
+    const who = String(form.get("email") || "").toLowerCase();
+    if (who) await env.DB.prepare("INSERT INTO reminders (email, at) VALUES (?1, ?2)").bind(who, Date.now()).run();
+    return Response.redirect(new URL("/admin/", url), 303);
+  }
+  const users = (await env.DB.prepare("SELECT email, first_at, last_at, visits FROM users ORDER BY last_at ASC").all()).results || [];
+  const prog = (await env.DB.prepare("SELECT email, item FROM progress").all()).results || [];
+  const rem = (await env.DB.prepare("SELECT email, MAX(at) AS at FROM reminders GROUP BY email").all()).results || [];
+  const by = {};
+  for (const p of prog) (by[p.email] = by[p.email] || []).push(p.item);
+  const remAt = Object.fromEntries(rem.map((r) => [r.email, r.at]));
+  const day = (t) => (t ? new Date(t + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, "/") : "－");
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const PLAN = { basic: "ベーシック", standard: "スタンダード", pro: "プロ" };
+  const rows = users.map((u) => {
+    const items = by[u.email] || [];
+    const chs = items.filter((i) => i.startsWith("ch")).map((i) => +i.slice(2));
+    const tests = items.filter((i) => i.startsWith("test")).map((i) => +i.slice(4)).sort((a, b) => a - b);
+    const maxCh = chs.length ? Math.max(...chs) : 0;
+    const idle = Math.floor((Date.now() - u.last_at) / 864e5);
+    const done = tests.includes(8);
+    const stuck = !done && idle >= 14;
+    const plan = planOf(u.email, env, "course");
+    const next = maxCh ? `第${maxCh}章` : "第1章";
+    const body = `${u.email} 様\n\n星札クロスリーディング講座です。その後、学習の調子はいかがですか。\n\n前回は${next}まで進んでいらっしゃいます。1レッスンは約2分の動画とテキストなので、すきま時間に1つだけでも進めてみてください。\n\n受講ページ：https://astro-course.satsuma-nagomien.workers.dev/course/\n\n分からないところがあれば、このメールにそのまま返信してください。\n\n星札クロスリーディング講座`;
+    const mail = `mailto:${encodeURIComponent(u.email)}?subject=${encodeURIComponent("【星札クロスリーディング講座】学習の進み具合はいかがですか")}&body=${encodeURIComponent(body)}`;
+    return `<tr class="${stuck ? "stuck" : ""}"><td>${esc(u.email)}</td><td>${PLAN[plan]}</td><td>${day(u.first_at)}</td><td>${day(u.last_at)}<br><small>${idle}日前・${u.visits}回</small></td><td>${maxCh ? `第${maxCh}章` : "－"}</td><td>${tests.length ? tests.map((t) => (t === 8 ? "修了" : t)).join("・") : "－"}</td><td>${items.includes("hoko") ? "○" : "－"}</td><td>${done ? "修了" : stuck ? "<b>止まっています</b>" : "進行中"}</td><td><a class="btn" href="${mail}">催促メールを作る</a><form method="post"><input type="hidden" name="email" value="${esc(u.email)}"><button>送った</button></form><small>前回：${day(remAt[u.email])}</small></td></tr>`;
+  }).join("");
+  const html = `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>受講者の進み具合</title>
+<style>body{font-family:"Yu Gothic",sans-serif;margin:24px;color:#1c2a45}h1{font-size:22px}p{line-height:1.8}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top}th{background:#1c2a45;color:#fff}tr.stuck{background:#fff4e0}small{color:#666}a.btn{display:inline-block;background:#a8721f;color:#fff;padding:4px 10px;border-radius:6px;text-decoration:none;margin-bottom:4px}form{display:inline}button{margin-left:4px}</style>
+<h1>受講者の進み具合</h1><p>本講座の受講ページに1度でもログインした人の一覧です（アクセスの古い順）。最後のアクセスから14日以上たち、修了していない人は<b>色つき</b>で表示します。<br>「催促メールを作る」を押すとメールの下書きが開きます。送ったら「送った」を押すと、前回の日付が記録されます。<br>一度もログインしていない人は、この一覧には出ません。</p>
+<table><tr><th>メール</th><th>プラン</th><th>初回</th><th>最終アクセス</th><th>開いた章（最大）</th><th>合格したテスト</th><th>補講</th><th>状態</th><th>催促</th></tr>${rows || '<tr><td colspan="9">まだ記録がありません</td></tr>'}</table>
+<p><small>件数：${users.length}人</small></p></html>`;
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 }

@@ -151,8 +151,15 @@
       if (hb) hb.hidden = false;
     }
     var hl = document.getElementById("hoko");
+    if (hl) track("hoko");
     if (hl && me) renderHoko(hl, me.plan);
   }).catch(function () {});
+
+  // ---- 進み具合の記録（本講座のみ）----
+  function track(item) {
+    if (!isCourse) return;
+    try { fetch("/api/progress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ item: item }), keepalive: true }); } catch (e) { }
+  }
 
   // ---- 動画 ----
   function mountVideos(root) {
@@ -232,6 +239,7 @@
   if (chap) {
     var n = Math.min(Math.max(parseInt(params.get("c"), 10) || 1, 1), CH.length);
     var c = CH[n - 1];
+    track("ch" + n);
     document.title = "第" + n + "章 " + c.t + "｜星札クロスリーディング講座";
     var html = '<div class="lesson-head"><p class="crumb"><a href="/course/">目次</a> ＞ 第' + n + '章</p><h1>第' + n + "章 " + esc(c.t) + '</h1><p class="meta">' + esc(c.d) + "</p></div>";
     html += '<ol class="chap-index">' + c.ls.map(function (l, i) {
@@ -319,6 +327,7 @@
         if (blank && !confirm("まだ答えていない問題が " + blank + " 問あります。採点しますか？")) return;
         box.classList.add("graded");
         var pass = right >= Math.ceil(qs.length * 0.8);
+        if (pass) track("test" + (parseInt(params.get("c"), 10) || 0));
         score.innerHTML = "<b>" + right + " / " + qs.length + " 問正解</b>　" + (pass ? (/[?&]c=8(&|$)/.test(location.search) ? "合格です。修了の手続きに進みましょう。" : "合格です。次の章へ進みましょう。") : "8割以上で合格です。解説を読んで、もう一度挑戦しましょう。");
         score.className = "test-score " + (pass ? "pass" : "retry");
         btn.textContent = "もう一度解く";
