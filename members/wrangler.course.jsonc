@@ -17,5 +17,5 @@
   },
   "keep_vars": true,
   "vars": { "AREA": "course" }
-  // ,"stream": { "binding": "STREAM" }
+  ,"stream": { "binding": "STREAM" }
 }

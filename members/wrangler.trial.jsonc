@@ -19,6 +19,5 @@
   // keep_vars: true なので、デプロイしても管理画面の値は消えません。
   "keep_vars": true,
   "vars": { "AREA": "trial" }
-  // 動画を載せる段階で、下の1行を有効にします（Cloudflare Stream の契約が必要）。
-  // ,"stream": { "binding": "STREAM" }
+  ,"stream": { "binding": "STREAM" }
 }
