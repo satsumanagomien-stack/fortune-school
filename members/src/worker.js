@@ -212,7 +212,7 @@ async function admin(request, env, email, url) {
     const stuck = !done && idle >= 14;
     const plan = planOf(u.email, env, "course");
     const next = maxCh ? `第${maxCh}章` : "第1章";
-    const body = `${u.email} 様\n\n星札クロスリーディング講座です。その後、学習の調子はいかがですか。\n\n前回は${next}まで進んでいらっしゃいます。1レッスンは約2分の動画とテキストなので、すきま時間に1つだけでも進めてみてください。\n\n受講ページ：https://astro-course.satsuma-nagomien.workers.dev/course/\n\n分からないところがあれば、このメールにそのまま返信してください。\n\n星札クロスリーディング講座`;
+    const body = `受講者様\n\n星札クロスリーディング講座です。その後、学習の調子はいかがですか。\n\n前回は${next}まで進んでいらっしゃいます。1レッスンは約2分の動画とテキストなので、すきま時間に1つだけでも進めてみてください。\n\n受講ページ：https://astro-course.satsuma-nagomien.workers.dev/course/\n\n分からないところがあれば、このメールにそのまま返信してください。\n\n星札クロスリーディング講座`;
     const mail = `mailto:${encodeURIComponent(u.email)}?subject=${encodeURIComponent("【星札クロスリーディング講座】学習の進み具合はいかがですか")}&body=${encodeURIComponent(body)}`;
     return `<tr class="${stuck ? "stuck" : ""}"><td>${esc(u.email)}</td><td>${PLAN[plan]}</td><td>${day(u.first_at)}</td><td>${day(u.last_at)}<br><small>${idle}日前・${u.visits}回</small></td><td>${maxCh ? `第${maxCh}章` : "－"}</td><td>${tests.length ? tests.map((t) => (t === 8 ? "修了" : t)).join("・") : "－"}</td><td>${items.includes("hoko") ? "○" : "－"}</td><td>${done ? "修了" : stuck ? "<b>止まっています</b>" : "進行中"}</td><td><a class="btn" href="${mail}">催促メールを作る</a><form method="post"><input type="hidden" name="email" value="${esc(u.email)}"><button>送った</button></form><small>前回：${day(remAt[u.email])}</small></td></tr>`;
   }).join("");
