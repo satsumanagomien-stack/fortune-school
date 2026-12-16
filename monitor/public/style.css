@@ -1,0 +1,91 @@
+:root{--ink:#1c2a45;--gold:#a8721f;--bg:#faf6ef;--line:#e4dccd;--mute:#6b6457}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Yu Gothic","Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg);line-height:1.8}
+.in{max-width:960px;margin:0 auto;padding:0 20px}
+header{background:var(--ink);color:#fff;padding-top:28px}
+.brand{margin:0;color:#e9c78a;font-size:14px;letter-spacing:.1em}
+h1{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(26px,5vw,38px);margin:4px 0 8px}
+h1 small{font-size:.45em;background:var(--gold);padding:2px 10px;border-radius:99px;vertical-align:middle}
+.lead{margin:0 0 18px;color:#dfe4f2;font-size:15px}
+.tabs{display:flex;gap:4px;max-width:960px;margin:0 auto;padding:0 20px;overflow-x:auto}
+.tabs button{flex:1 0 auto;background:#ffffff1a;color:#fff;border:0;border-radius:10px 10px 0 0;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding-top:24px;padding-bottom:40px}
+h2{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:26px;margin:0 0 12px}
+h3{font-size:18px;margin:24px 0 8px}
+.hint{color:var(--mute);font-size:14px}
+.form{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.form label{display:flex;flex-direction:column;font-size:14px;font-weight:700;gap:4px}
+.form.wide{flex-direction:column;align-items:stretch}
+.form.wide label{width:100%}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid #cbbfa9;border-radius:8px;background:#fff;color:inherit;min-height:44px}
+textarea{resize:vertical}
+.form label.chk,fieldset label{flex-direction:row;align-items:center;font-weight:400;gap:6px}
+.chk input,fieldset input{min-height:auto;width:20px;height:20px;accent-color:var(--gold)}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+legend{font-weight:700;font-size:14px;padding:0 4px}
+.scale span{font-size:13px;color:var(--mute)}
+.btn{background:var(--gold);color:#fff;border:0;border-radius:10px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer;min-height:48px}
+.btn:disabled{opacity:.6}
+.now{font-size:14px;color:var(--mute);margin:12px 0}
+.me{background:#fff;border-left:4px solid var(--gold);padding:10px 14px;border-radius:8px}
+.slot{display:grid;grid-template-columns:120px 1fr;gap:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.slot h3{margin:0 0 4px;font-size:15px;color:var(--gold)}
+.slot p{margin:4px 0}
+.card{padding:0;border:0;background:none;cursor:pointer}
+.card img,.tile img,.detail img{width:100%;height:auto;border-radius:8px;display:block}
+.card.rev img{transform:rotate(180deg)}
+.nm{font-weight:700;font-size:18px}
+.pill{display:inline-block;background:#f3ead8;border-radius:99px;padding:0 10px;font-size:13px}
+.kw{font-weight:700}
+.score{font-size:14px;color:var(--mute)}
+.total{margin-top:16px;background:var(--ink);color:#fff;border-radius:14px;padding:16px}
+.total small{color:#cfd6e8}
+.search{width:100%;margin-bottom:10px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}
+.filters button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px}
+.tile{border:0;background:#fff;border-radius:10px;padding:6px;cursor:pointer;text-align:center;font:inherit;color:inherit}
+.tile b{display:block;font-size:13px;margin-top:4px}
+.tile small{display:block;font-size:11px;color:var(--mute)}
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px;z-index:10}
+.modal[hidden]{display:none}
+.box{background:var(--bg);border-radius:14px;max-width:720px;width:100%;max-height:90vh;overflow:auto;padding:20px;position:relative}
+.close{position:absolute;top:8px;right:10px;border:0;background:none;font-size:28px;cursor:pointer;color:var(--ink);min-width:44px;min-height:44px}
+.detail{display:grid;grid-template-columns:200px 1fr;gap:20px}
+.detail h3{margin:0 0 6px;font-size:22px}
+.detail h4{margin:14px 0 2px}
+.detail p{margin:2px 0}
+.msg{font-weight:700;margin:0}
+.hp{position:absolute;left:-9999px}
+footer{font-size:13px;color:var(--mute);padding-bottom:30px}
+@media(max-width:600px){.slot{grid-template-columns:90px 1fr}.detail{grid-template-columns:1fr}.detail img{max-width:220px;margin:0 auto}}
+/* ---- モニター募集LP ---- */
+.lp .hero{padding:36px 0 48px;background:linear-gradient(160deg,#1c2a45,#2c3f66)}
+.heroin{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center}
+.badge{display:inline-block;background:var(--gold);color:#fff;font-weight:700;padding:4px 14px;border-radius:99px;margin:8px 0 0}
+.lp h1{font-size:clamp(28px,5vw,44px);line-height:1.4;margin:12px 0}
+.btn.big{display:inline-block;font-size:18px;padding:14px 30px;text-decoration:none;box-shadow:0 6px 18px #0003}
+.small{font-size:13px;color:inherit;opacity:.8}
+.fan{position:relative;height:340px}
+.fan img{position:absolute;width:44%;height:auto;border-radius:10px;box-shadow:0 10px 30px #0006;top:20px}
+.fan img:nth-child(1){left:6%;transform:rotate(-10deg)}
+.fan img:nth-child(2){left:28%;top:0;z-index:2}
+.fan img:nth-child(3){left:50%;transform:rotate(10deg)}
+.sec{padding:44px 20px}
+.sec.alt{background:#fff;border-block:1px solid var(--line)}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.feat>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.feat img{width:90px;height:auto;border-radius:8px;float:right;margin:0 0 8px 12px}
+.feat h3{margin:0 0 6px;color:var(--gold)}
+.feat p{margin:0;font-size:15px}
+.steps{padding-left:1.4em}
+.steps li{margin-bottom:14px}
+.steps b{display:block;font-size:17px}
+.faq dt{font-weight:700;margin-top:16px}
+.faq dt::before{content:"Q. ";color:var(--gold)}
+.faq dd{margin:4px 0 0}
+.cta{background:var(--ink);color:#fff;text-align:center}
+.cta a:not(.btn){color:#e9c78a}
+@media(max-width:760px){.heroin{grid-template-columns:1fr}.fan{height:240px;max-width:360px}.feat{grid-template-columns:1fr}}

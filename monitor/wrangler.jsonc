@@ -1,0 +1,18 @@
+{
+  // 星札アプリ（モニター版）。ログインなしで開ける。
+  // Cloudflare の「Workers → 作成 → リポジトリをインポート」で使う設定：
+  //   ルートディレクトリ: monitor
+  //   デプロイコマンド:   npx wrangler deploy
+  "name": "astro-monitor",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+    "html_handling": "auto-trailing-slash"
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "astro-progress", "database_id": "d4c1bc72-483a-404d-9916-e58142c561a0" }]
+}

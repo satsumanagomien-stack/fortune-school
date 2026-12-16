@@ -196,11 +196,14 @@ async function admin(request, env, email, url) {
   const users = (await env.DB.prepare("SELECT email, first_at, last_at, visits FROM users ORDER BY last_at ASC").all()).results || [];
   const prog = (await env.DB.prepare("SELECT email, item FROM progress").all()).results || [];
   const rem = (await env.DB.prepare("SELECT email, MAX(at) AS at FROM reminders GROUP BY email").all()).results || [];
+  let fb = [];
+  try { fb = (await env.DB.prepare("SELECT * FROM feedback ORDER BY at DESC LIMIT 300").all()).results || []; } catch {}
   const by = {};
   for (const p of prog) (by[p.email] = by[p.email] || []).push(p.item);
   const remAt = Object.fromEntries(rem.map((r) => [r.email, r.at]));
   const day = (t) => (t ? new Date(t + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, "/") : "－");
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const avg = (rows, k) => (rows.reduce((a, r) => a + (+r[k] || 0), 0) / rows.length).toFixed(1);
   const PLAN = { basic: "ベーシック", standard: "スタンダード", pro: "プロ" };
   const rows = users.map((u) => {
     const items = by[u.email] || [];
@@ -220,6 +223,8 @@ async function admin(request, env, email, url) {
 <style>body{font-family:"Yu Gothic",sans-serif;margin:24px;color:#1c2a45}h1{font-size:22px}p{line-height:1.8}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top}th{background:#1c2a45;color:#fff}tr.stuck{background:#fff4e0}small{color:#666}a.btn{display:inline-block;background:#a8721f;color:#fff;padding:4px 10px;border-radius:6px;text-decoration:none;margin-bottom:4px}form{display:inline}button{margin-left:4px}</style>
 <h1>受講者の進み具合</h1><p>本講座の受講ページに1度でもログインした人の一覧です（アクセスの古い順）。最後のアクセスから14日以上たち、修了していない人は<b>色つき</b>で表示します。<br>「催促メールを作る」を押すとメールの下書きが開きます。送ったら「送った」を押すと、前回の日付が記録されます。<br>一度もログインしていない人は、この一覧には出ません。</p>
 <table><tr><th>メール</th><th>プラン</th><th>初回</th><th>最終アクセス</th><th>開いた章（最大）</th><th>合格したテスト</th><th>補講</th><th>状態</th><th>催促</th></tr>${rows || '<tr><td colspan="9">まだ記録がありません</td></tr>'}</table>
-<p><small>件数：${users.length}人</small></p></html>`;
+<p><small>件数：${users.length}人</small></p>
+<h2 id="monitor" style="margin-top:40px">モニターの感想（星札アプリ）</h2><p>モニター用アプリ https://astro-monitor.satsuma-nagomien.workers.dev/ から届いた感想です（新しい順）。${fb.length ? `平均：分かりやすさ ${avg(fb, "clear")}／また使いたい ${avg(fb, "again")}（5点満点・${fb.length}件）` : ""}</p>
+<table><tr><th>日付</th><th>お名前</th><th>年代・経験</th><th>使った機能</th><th>分かりやすさ</th><th>また使いたい</th><th>よかったところ</th><th>分かりにくい・欲しい機能</th><th>講座</th><th>値段</th><th>メール</th></tr>${fb.map((r) => `<tr><td>${day(r.at)}</td><td>${esc(r.name || "－")}</td><td>${esc(r.age)}<br><small>${esc(r.exp)}</small></td><td>${esc(r.used || "－")}</td><td>${r.clear}</td><td>${r.again}</td><td>${esc(r.good || "")}</td><td>${esc(r.want || "")}</td><td>${esc(r.course || "－")}</td><td>${esc(r.price || "－")}</td><td>${esc(r.email || "")}</td></tr>`).join("") || '<tr><td colspan="11">まだ感想はありません</td></tr>'}</table></html>`;
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 }

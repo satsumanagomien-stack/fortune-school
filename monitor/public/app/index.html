@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>星札アプリ（モニター版）｜星札クロスリーディング講座</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="in">
+    <p class="brand"><a href="/" style="color:inherit;text-decoration:none">← 星札アプリ モニター募集のページへ</a></p>
+    <h1>星札アプリ <small>モニター版</small></h1>
+    <p class="lead">タロット78枚と星座・惑星の対応を、自分で引いて・調べて・確かめられるアプリです。使ってみたら、いちばん下の「感想を送る」からご意見をお聞かせください。</p>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="draw" aria-selected="true">カードを引く</button>
+    <button role="tab" data-tab="dict">カード辞典</button>
+    <button role="tab" data-tab="mine">あなたのカード</button>
+    <button role="tab" data-tab="voice">感想を送る</button>
+  </nav>
+</header>
+
+<main class="in">
+  <!-- カードを引く -->
+  <section id="draw" class="panel">
+    <h2>カードを引く</h2>
+    <form id="drawForm" class="form">
+      <label>生年月日<input type="date" id="bd" required></label>
+      <label>占うテーマ<select id="theme">
+        <option>恋愛・パートナーシップ</option><option>仕事・キャリア</option><option>お金・豊かさ</option><option>人間関係</option><option>全体運</option>
+      </select></label>
+      <label>枚数<select id="count"><option value="1">1枚（今日の1枚）</option><option value="3" selected>3枚（いま・課題・鍵）</option></select></label>
+      <label class="chk"><input type="checkbox" id="rev" checked>逆位置を使う</label>
+      <button class="btn" type="submit">カードを引く</button>
+    </form>
+    <p class="now" id="now"></p>
+    <div id="spread" class="spread"></div>
+    <div id="total" class="total" hidden></div>
+  </section>
+
+  <!-- カード辞典 -->
+  <section id="dict" class="panel" hidden>
+    <h2>カード辞典</h2>
+    <p class="hint">カード名・星座・惑星・キーワードで探せます（例：「蠍座」「金星」「始まり」「カップ」）。</p>
+    <input type="search" id="q" class="search" placeholder="キーワードを入れる">
+    <div class="filters" id="filters">
+      <button data-f="all" aria-pressed="true">すべて</button>
+      <button data-f="major">大アルカナ</button>
+      <button data-f="ワンド">ワンド</button>
+      <button data-f="カップ">カップ</button>
+      <button data-f="ソード">ソード</button>
+      <button data-f="ペンタクル">ペンタクル</button>
+    </div>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <!-- あなたのカード -->
+  <section id="mine" class="panel" hidden>
+    <h2>あなたのカード</h2>
+    <p class="hint">生年月日から、あなたの太陽星座に対応するカードを出します。</p>
+    <form id="mineForm" class="form">
+      <label>生年月日<input type="date" id="bd2" required></label>
+      <button class="btn" type="submit">調べる</button>
+    </form>
+    <div id="mineOut"></div>
+  </section>
+
+  <!-- 感想 -->
+  <section id="voice" class="panel" hidden>
+    <h2>感想を送る</h2>
+    <p class="hint">5分ほどで終わります。<b>*</b> の項目だけ必須です。いただいた内容は、講座とアプリの改善に使います（お名前を伏せて、ご紹介させていただく場合があります）。</p>
+    <form id="voiceForm" class="form wide">
+      <label>お名前またはニックネーム<input name="name" maxlength="40"></label>
+      <label>年代 <b>*</b><select name="age" required><option value="">選んでください</option><option>10代</option><option>20代</option><option>30代</option><option>40代</option><option>50代</option><option>60代以上</option></select></label>
+      <label>占いの経験 <b>*</b><select name="exp" required><option value="">選んでください</option><option>まったく初めて</option><option>本やアプリで少し</option><option>自分や友人をよく占う</option><option>お金をいただいて鑑定している</option></select></label>
+      <fieldset><legend>よく使った機能（いくつでも）</legend>
+        <label class="chk"><input type="checkbox" name="used" value="カードを引く">カードを引く</label>
+        <label class="chk"><input type="checkbox" name="used" value="カード辞典">カード辞典</label>
+        <label class="chk"><input type="checkbox" name="used" value="あなたのカード">あなたのカード</label>
+      </fieldset>
+      <fieldset class="scale"><legend>分かりやすさ <b>*</b></legend>
+        <span>分かりにくい</span><label><input type="radio" name="clear" value="1" required>1</label><label><input type="radio" name="clear" value="2">2</label><label><input type="radio" name="clear" value="3">3</label><label><input type="radio" name="clear" value="4">4</label><label><input type="radio" name="clear" value="5">5</label><span>分かりやすい</span>
+      </fieldset>
+      <fieldset class="scale"><legend>また使いたいと思いますか <b>*</b></legend>
+        <span>思わない</span><label><input type="radio" name="again" value="1" required>1</label><label><input type="radio" name="again" value="2">2</label><label><input type="radio" name="again" value="3">3</label><label><input type="radio" name="again" value="4">4</label><label><input type="radio" name="again" value="5">5</label><span>とても思う</span>
+      </fieldset>
+      <label>よかったところ<textarea name="good" rows="3" maxlength="1000"></textarea></label>
+      <label>分かりにくかったところ・欲しい機能<textarea name="want" rows="3" maxlength="1000"></textarea></label>
+      <label>講座（全8章・オンライン）を受けてみたいと思いますか<select name="course"><option value="">選んでください</option><option>ぜひ受けたい</option><option>内容しだいで考えたい</option><option>今は考えていない</option></select></label>
+      <label>講座の値段として、いくらなら受けてみたいですか<select name="price"><option value="">選んでください</option><option>1万円未満</option><option>1万〜3万円</option><option>3万〜5万円</option><option>5万〜10万円</option><option>10万円以上でも内容しだい</option></select></label>
+      <label>メールアドレス（講座のご案内を受け取りたい方だけ）<input type="email" name="email" maxlength="120"></label>
+      <label class="hp" aria-hidden="true">この欄は空のままにしてください<input name="website" tabindex="-1" autocomplete="off"></label>
+      <button class="btn" type="submit">送信する</button>
+      <p id="voiceMsg" class="msg" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<div id="modal" class="modal" hidden>
+  <div class="box" role="dialog" aria-modal="true">
+    <button class="close" aria-label="閉じる">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<footer class="in">
+  <p>生年月日は、この端末の中で計算に使うだけで、どこにも送信しません。占いの結果は、ご自身で考えるためのヒントとしてお使いください。</p>
+  <p>© 株式会社ユーフォリア　星札クロスリーディング講座</p>
+</footer>
+<script src="/data.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
