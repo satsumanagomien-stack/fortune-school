@@ -14,6 +14,6 @@
     "run_worker_first": true,
     "html_handling": "auto-trailing-slash"
   },
-  "vars": { "GATE_ON": "0" }, // 会社アドレスの入口ができたら "1" にする
+  "vars": { "GATE_ON": "1" }, // 1＝公開アドレス monitor.euphoria-edu.jp（会社アカウントの astro-monitor-gate が中継）以外からのアクセスを、公開アドレスへ移す
   "d1_databases": [{ "binding": "DB", "database_name": "astro-progress", "database_id": "d4c1bc72-483a-404d-9916-e58142c561a0" }]
 }
