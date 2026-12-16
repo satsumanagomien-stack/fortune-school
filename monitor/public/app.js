@@ -226,7 +226,8 @@
       .then(function (r) { return r.json().then(function (j) { return [r.ok, j]; }); })
       .then(function (x) {
         if (!x[0] || !x[1].ok) throw new Error(x[1].error || "送信できませんでした");
-        f.reset(); msg.textContent = "ありがとうございました。感想を受け取りました。" + (x[1].id ? "受付番号は「" + x[1].id + "」です（消去や訂正をご希望のときにお知らせください）。" : "");
+        var withMail = !!body.email;
+        f.reset(); msg.textContent = "ありがとうございました。感想を受け取りました。" + (withMail ? "特典の体験講座のご案内を、数日以内にメールでお送りします。" : "") + (x[1].id ? "受付番号は「" + x[1].id + "」です（消去や訂正をご希望のときにお知らせください）。" : "");
       })
       .catch(function (err) { msg.textContent = err.message + "。時間をおいて、もう一度お試しください。"; })
       .finally(function () { btn.disabled = false; });
