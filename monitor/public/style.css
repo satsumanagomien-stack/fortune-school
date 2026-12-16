@@ -89,3 +89,43 @@ footer{font-size:13px;color:var(--mute);padding-bottom:30px}
 .cta{background:var(--ink);color:#fff;text-align:center}
 .cta a:not(.btn){color:#e9c78a}
 @media(max-width:760px){.heroin{grid-template-columns:1fr}.fan{height:240px;max-width:360px}.feat{grid-template-columns:1fr}}
+/* ---- 2026-12-16 訂正 ---- */
+h1,h2,h3,legend,.lb,.steps b,.faq dt{word-break:auto-phrase;text-wrap:balance}
+.nw{display:inline-block}
+.req{display:inline-block;background:#b3361f;color:#fff;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;line-height:1.7;vertical-align:middle;white-space:nowrap}
+.lb{display:block}
+/* 1〜5 の評価を横並びに */
+.form.wide fieldset label{width:auto}
+.scale{gap:6px 10px}
+.scale .nums{display:flex;gap:4px 14px;flex-wrap:nowrap}
+.scale .nums label{flex-direction:row;gap:4px}
+.scale .end{white-space:nowrap}
+@media(max-width:480px){.scale .nums{gap:4px 10px}}
+.note{font-size:13px;color:var(--mute);background:#fff8ea;border:1px solid #efdcb7;border-radius:8px;padding:8px 12px;margin:0}
+.form.wide label.chk{flex-direction:row;align-items:flex-start;font-weight:700}
+.form.wide label.chk input{margin-top:4px;flex:none}
+/* 検索結果ゼロは横幅いっぱい */
+.grid .empty{grid-column:1/-1;text-align:center;padding:24px;background:#fff;border-radius:10px;margin:0}
+/* 画像の読み込み中表示 */
+.card img,.tile img,.detail img,.feat img,.fan img{aspect-ratio:2/3;background:linear-gradient(100deg,#ece4d4 30%,#f7f1e6 50%,#ece4d4 70%) 0 0/300% 100%;animation:shine 1.4s linear infinite}
+@keyframes shine{to{background-position:-150% 0}}
+@media(prefers-reduced-motion:reduce){.card img,.tile img,.detail img,.feat img,.fan img{animation:none}}
+.base{font-size:13px;color:var(--mute)}
+.slot.mark{border:2px solid var(--gold);background:#fffaf0}
+.markl{display:inline-block;background:var(--gold);color:#fff;font-weight:700;font-size:13px;border-radius:99px;padding:0 10px;margin:0 0 4px}
+button.link{border:0;background:none;color:var(--gold);text-decoration:underline;font:inherit;cursor:pointer;padding:0 4px}
+footer.site{border-top:1px solid var(--line);padding-top:16px}
+footer.site a{color:var(--gold)}
+/* 募集の条件 */
+.terms{display:grid;grid-template-columns:9em 1fr;background:#fff;border:2px solid var(--gold);border-radius:14px;padding:6px 18px;margin:0}
+.terms dt,.terms dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+.terms dt{font-weight:700;color:var(--gold)}
+.terms dt:last-of-type,.terms dd:last-of-type{border-bottom:0}
+@media(max-width:560px){.terms{grid-template-columns:1fr}.terms dt{border-bottom:0;padding-bottom:0}}
+/* 規約ページ */
+.doc header{padding-bottom:18px}
+.doc main h2{font-size:20px;margin-top:28px}
+table.pp{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+table.pp th,table.pp td{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}
+table.pp th{background:#f3ead8}
+@media(max-width:640px){table.pp,table.pp tbody,table.pp tr,table.pp td{display:block}table.pp tr:first-child{display:none}table.pp tr{border:1px solid var(--line);margin-bottom:10px}table.pp td{border:0;border-bottom:1px dashed var(--line)}table.pp td:nth-child(1){font-weight:700;background:#f3ead8}}

@@ -12,7 +12,7 @@
   <div class="in">
     <p class="brand"><a href="/" style="color:inherit;text-decoration:none">← 星札アプリ モニター募集のページへ</a></p>
     <h1>星札アプリ <small>モニター版</small></h1>
-    <p class="lead">タロット78枚と星座・惑星の対応を、自分で引いて・調べて・確かめられるアプリです。使ってみたら、いちばん下の「感想を送る」からご意見をお聞かせください。</p>
+    <p class="lead">タロット78枚と星座・惑星の対応を、自分で引いて・調べて・確かめられるアプリです。使ってみたら、上の「感想を送る」タブからご意見をお聞かせください。</p>
   </div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="draw" aria-selected="true">カードを引く</button>
@@ -27,14 +27,15 @@
   <section id="draw" class="panel">
     <h2>カードを引く</h2>
     <form id="drawForm" class="form">
-      <label>生年月日<input type="date" id="bd" required></label>
-      <label>占うテーマ<select id="theme">
+      <label><span class="lb">生年月日 <b class="req">必須</b></span><input type="date" id="bd" required></label>
+      <label><span class="lb">占うテーマ</span><select id="theme">
         <option>恋愛・パートナーシップ</option><option>仕事・キャリア</option><option>お金・豊かさ</option><option>人間関係</option><option>全体運</option>
       </select></label>
-      <label>枚数<select id="count"><option value="1">1枚（今日の1枚）</option><option value="3" selected>3枚（いま・課題・鍵）</option></select></label>
+      <label><span class="lb">枚数</span><select id="count"><option value="1">1枚（今日の1枚・1日1回）</option><option value="3" selected>3枚（いま・課題・鍵）</option></select></label>
       <label class="chk"><input type="checkbox" id="rev" checked>逆位置を使う</label>
       <button class="btn" type="submit">カードを引く</button>
     </form>
+    <p class="hint">生年月日は、あなたの太陽星座を出して「共鳴スコア」を計算するために使います。この端末の外には送りません。</p>
     <p class="now" id="now"></p>
     <div id="spread" class="spread"></div>
     <div id="total" class="total" hidden></div>
@@ -61,7 +62,7 @@
     <h2>あなたのカード</h2>
     <p class="hint">生年月日から、あなたの太陽星座に対応するカードを出します。</p>
     <form id="mineForm" class="form">
-      <label>生年月日<input type="date" id="bd2" required></label>
+      <label><span class="lb">生年月日 <b class="req">必須</b></span><input type="date" id="bd2" required></label>
       <button class="btn" type="submit">調べる</button>
     </form>
     <div id="mineOut"></div>
@@ -70,27 +71,35 @@
   <!-- 感想 -->
   <section id="voice" class="panel" hidden>
     <h2>感想を送る</h2>
-    <p class="hint">5分ほどで終わります。<b>*</b> の項目だけ必須です。いただいた内容は、講座とアプリの改善に使います（お名前を伏せて、ご紹介させていただく場合があります）。</p>
+    <p class="hint">5分ほどで終わります。<b class="req">必須</b> の項目だけ答えてください。使った直後でも、1週間ほど使ってからでもかまいません。いただいた内容は、講座とアプリの改善に使います。</p>
     <form id="voiceForm" class="form wide">
-      <label>お名前またはニックネーム<input name="name" maxlength="40"></label>
-      <label>年代 <b>*</b><select name="age" required><option value="">選んでください</option><option>10代</option><option>20代</option><option>30代</option><option>40代</option><option>50代</option><option>60代以上</option></select></label>
-      <label>占いの経験 <b>*</b><select name="exp" required><option value="">選んでください</option><option>まったく初めて</option><option>本やアプリで少し</option><option>自分や友人をよく占う</option><option>お金をいただいて鑑定している</option></select></label>
+      <label><span class="lb">お名前またはニックネーム（なくても送れます）</span><input name="name" maxlength="40"></label>
+      <label><span class="lb">年代 <b class="req">必須</b></span><select name="age" required><option value="">選んでください</option><option>18〜19歳</option><option>20代</option><option>30代</option><option>40代</option><option>50代</option><option>60代以上</option></select></label>
+      <label><span class="lb">占いの経験 <b class="req">必須</b></span><select name="exp" required><option value="">選んでください</option><option>まったく初めて</option><option>本やアプリで少し</option><option>自分や友人をよく占う</option><option>お金をいただいて鑑定している</option></select></label>
       <fieldset><legend>よく使った機能（いくつでも）</legend>
         <label class="chk"><input type="checkbox" name="used" value="カードを引く">カードを引く</label>
         <label class="chk"><input type="checkbox" name="used" value="カード辞典">カード辞典</label>
         <label class="chk"><input type="checkbox" name="used" value="あなたのカード">あなたのカード</label>
       </fieldset>
-      <fieldset class="scale"><legend>分かりやすさ <b>*</b></legend>
-        <span>分かりにくい</span><label><input type="radio" name="clear" value="1" required>1</label><label><input type="radio" name="clear" value="2">2</label><label><input type="radio" name="clear" value="3">3</label><label><input type="radio" name="clear" value="4">4</label><label><input type="radio" name="clear" value="5">5</label><span>分かりやすい</span>
+      <fieldset class="scale"><legend>分かりやすさ <b class="req">必須</b></legend>
+        <span class="end">分かりにくい</span><span class="nums"><label><input type="radio" name="clear" value="1" required>1</label><label><input type="radio" name="clear" value="2">2</label><label><input type="radio" name="clear" value="3">3</label><label><input type="radio" name="clear" value="4">4</label><label><input type="radio" name="clear" value="5">5</label></span><span class="end">分かりやすい</span>
       </fieldset>
-      <fieldset class="scale"><legend>また使いたいと思いますか <b>*</b></legend>
-        <span>思わない</span><label><input type="radio" name="again" value="1" required>1</label><label><input type="radio" name="again" value="2">2</label><label><input type="radio" name="again" value="3">3</label><label><input type="radio" name="again" value="4">4</label><label><input type="radio" name="again" value="5">5</label><span>とても思う</span>
+      <fieldset class="scale"><legend>また使いたいと思いますか <b class="req">必須</b></legend>
+        <span class="end">思わない</span><span class="nums"><label><input type="radio" name="again" value="1" required>1</label><label><input type="radio" name="again" value="2">2</label><label><input type="radio" name="again" value="3">3</label><label><input type="radio" name="again" value="4">4</label><label><input type="radio" name="again" value="5">5</label></span><span class="end">とても思う</span>
       </fieldset>
-      <label>よかったところ<textarea name="good" rows="3" maxlength="1000"></textarea></label>
-      <label>分かりにくかったところ・欲しい機能<textarea name="want" rows="3" maxlength="1000"></textarea></label>
-      <label>講座（全8章・オンライン）を受けてみたいと思いますか<select name="course"><option value="">選んでください</option><option>ぜひ受けたい</option><option>内容しだいで考えたい</option><option>今は考えていない</option></select></label>
-      <label>講座の値段として、いくらなら受けてみたいですか<select name="price"><option value="">選んでください</option><option>1万円未満</option><option>1万〜3万円</option><option>3万〜5万円</option><option>5万〜10万円</option><option>10万円以上でも内容しだい</option></select></label>
-      <label>メールアドレス（講座のご案内を受け取りたい方だけ）<input type="email" name="email" maxlength="120"></label>
+      <p class="note">自由記述には、ご住所・電話番号・本名など、あなたや他の方が特定できる情報を書かないでください。</p>
+      <label><span class="lb">よかったところ</span><textarea name="good" rows="3" maxlength="1000"></textarea></label>
+      <label><span class="lb">分かりにくかったところ・欲しい機能</span><textarea name="want" rows="3" maxlength="1000"></textarea></label>
+      <label><span class="lb">講座（全8章・オンライン）を受けてみたいと思いますか</span><select name="course"><option value="">選んでください</option><option>ぜひ受けたい</option><option>内容しだいで考えたい</option><option>今は考えていない</option></select></label>
+      <label><span class="lb">講座の値段として、いくらなら受けてみたいですか</span><select name="price"><option value="">選んでください</option><option>1万円未満</option><option>1万〜3万円</option><option>3万〜5万円</option><option>5万〜10万円</option><option>10万円以上でも内容しだい</option></select></label>
+      <fieldset><legend>この感想を、講座のページなどで紹介してもよいですか <b class="req">必須</b></legend>
+        <label class="chk"><input type="radio" name="publish" value="紹介可" required>紹介に使ってよい（お名前は伏せるか、ニックネームで）</label>
+        <label class="chk"><input type="radio" name="publish" value="紹介不可">紹介に使わないでほしい</label>
+      </fieldset>
+      <label><span class="lb">メールアドレス（講座のご案内を希望する方だけ）</span><input type="email" name="email" maxlength="120" autocomplete="email"></label>
+      <p class="note">書いた方にだけ、講座「星札クロスリーディング講座」のご案内を<b>月に1回まで</b>お送りします。届いたメールに「配信停止」と返信すれば止まり、30日以内にアドレスを消去します。停止がなくても、最後のご案内から2年で消去します。</p>
+      <label class="chk"><input type="checkbox" name="adult" value="1" required>18歳以上です <b class="req">必須</b></label>
+      <label class="chk"><input type="checkbox" name="agree" value="1" required><span><a href="/privacy/" target="_blank">プライバシーポリシー</a>と<a href="/terms/" target="_blank">利用規約</a>を読み、同意します <b class="req">必須</b></span></label>
       <label class="hp" aria-hidden="true">この欄は空のままにしてください<input name="website" tabindex="-1" autocomplete="off"></label>
       <button class="btn" type="submit">送信する</button>
       <p id="voiceMsg" class="msg" role="status"></p>
@@ -105,8 +114,11 @@
   </div>
 </div>
 
-<footer class="in">
-  <p>生年月日は、この端末の中で計算に使うだけで、どこにも送信しません。占いの結果は、ご自身で考えるためのヒントとしてお使いください。</p>
+<footer class="in site">
+  <p>生年月日は、この端末の中で計算に使うだけで、どこにも送信しません。次に開いたときのために、この端末の中にだけ覚えておきます。<button type="button" id="forget" class="link">この端末から生年月日を消す</button></p>
+  <p>このアプリは、生年月日から太陽星座だけを出す簡易判定です。出生時刻・出生地を使う月星座やアセンダントは見ていません。占いの結果は、ご自身で考えるためのヒントとしてお使いください。</p>
+  <p><b>運営者</b>　株式会社ユーフォリア（運営責任者：北薗 純子）<br>〒892-0834 鹿児島県鹿児島市南林寺町19-3 第一トーカン1-G<br>電話 099-248-7418／メール <a href="mailto:co.ltd.euphoria@gmail.com">co.ltd.euphoria@gmail.com</a></p>
+  <p><a href="/privacy/">プライバシーポリシー</a>　<a href="/terms/">利用規約</a>　<a href="https://euphoria-edu.jp/hoshifuda/">講座の紹介ページ</a></p>
   <p>© 株式会社ユーフォリア　星札クロスリーディング講座</p>
 </footer>
 <script src="/data.js"></script>

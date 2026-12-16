@@ -2,7 +2,8 @@
 // ログインなしで開ける公開ページ。リンクは LP に載せず、選んだ人にだけ送る。
 // 感想は D1（astro-progress）の feedback 表に入り、本講座の管理ページ /admin/ で読める。
 
-const FIELDS = { name: 40, age: 10, exp: 30, used: 60, clear: 1, again: 1, good: 1000, want: 1000, course: 20, price: 20, email: 120 };
+const FIELDS = { name: 40, age: 10, exp: 30, used: 60, clear: 1, again: 1, good: 1000, want: 1000, course: 20, price: 20, email: 120, publish: 10 };
+const POLICY = "2026-12-16"; // 同意してもらったプライバシーポリシー・利用規約の版
 
 export default {
   async fetch(request, env) {
@@ -26,7 +27,9 @@ async function feedback(request, env) {
   if (body.website) return json({ ok: true }); // ロボット対策（見えない欄に入力があれば保存しない）
   const row = {};
   for (const [k, max] of Object.entries(FIELDS)) row[k] = String(body[k] || "").trim().slice(0, max);
-  if (!row.age || !row.exp || !/^[1-5]$/.test(row.clear) || !/^[1-5]$/.test(row.again)) return json({ ok: false, error: "必須の項目を選んでください" }, 400);
+  if (!row.age || !row.exp || !/^[1-5]$/.test(row.clear) || !/^[1-5]$/.test(row.again) || !/^(紹介可|紹介不可)$/.test(row.publish)) return json({ ok: false, error: "必須の項目を選んでください" }, 400);
+  if (body.adult !== "1") return json({ ok: false, error: "18歳以上の方のみご参加いただけます" }, 400);
+  if (body.agree !== "1") return json({ ok: false, error: "プライバシーポリシーと利用規約への同意が必要です" }, 400);
   if (row.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) return json({ ok: false, error: "メールアドレスの形を確かめてください" }, 400);
 
   // 同じ接続元からの連続送信を抑える（1時間に5件まで）
@@ -36,9 +39,11 @@ async function feedback(request, env) {
   const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM feedback WHERE ip = ?1 AND at > ?2").bind(key, since).first())?.n || 0;
   if (n >= 5) return json({ ok: false, error: "短い時間に何度も送信されています" }, 429);
 
-  await env.DB.prepare("INSERT INTO feedback (at, ip, name, age, exp, used, clear, again, good, want, course, price, email) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)")
-    .bind(Date.now(), key, row.name, row.age, row.exp, row.used, +row.clear, +row.again, row.good, row.want, row.course, row.price, row.email).run();
-  return json({ ok: true });
+  const ins = await env.DB.prepare("INSERT INTO feedback (at, ip, name, age, exp, used, clear, again, good, want, course, price, email, publish, agreed) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)")
+    .bind(Date.now(), key, row.name, row.age, row.exp, row.used, +row.clear, +row.again, row.good, row.want, row.course, row.price, row.email, row.publish, POLICY).run();
+  // 受付番号（削除・訂正のお申し出のときに使っていただく）
+  const id = ins.meta?.last_row_id || "";
+  return json({ ok: true, id });
 }
 
 // 接続元はそのまま保存せず、連続送信の判定にだけ使う短い値にする
