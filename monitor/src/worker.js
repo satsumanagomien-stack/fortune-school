@@ -6,17 +6,17 @@ const FIELDS = { name: 40, age: 10, exp: 30, used: 60, clear: 1, again: 1, good:
 const POLICY = "2026-12-17"; // 同意してもらったプライバシーポリシー・利用規約の版
 
 // 公開アドレスは https://monitor.euphoria-edu.jp （会社のCloudflareアカウントの入口 Worker「astro-monitor-gate」が、ここへ中継します）。
-// 入口からの中継には合言葉（GATE_KEY）がつきます。合言葉のない直接のアクセスは、公開アドレスへ移します。
+// 入口からの中継には、Cloudflare が「CF-Worker: euphoria-edu.jp」をつけます。それ以外の直接のアクセスは、公開アドレスへ移します。
 const PUBLIC_ORIGIN = "https://monitor.euphoria-edu.jp";
 
-function viaGate(request, env) {
-  return !!env.GATE_KEY && request.headers.get("x-gate-key") === env.GATE_KEY;
+function viaGate(request) {
+  return request.headers.get("cf-worker") === "euphoria-edu.jp";
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (env.GATE_KEY && !viaGate(request, env)) {
+    if (env.GATE_ON === "1" && !viaGate(request)) {
       return Response.redirect(PUBLIC_ORIGIN + url.pathname + url.search, 302);
     }
     if (url.pathname === "/api/feedback") {
@@ -45,7 +45,7 @@ async function feedback(request, env) {
   if (row.news === "1" && !row.email) return json({ ok: false, error: "講座のご案内を受け取るには、メールアドレスを書いてください" }, 400);
 
   // 同じ接続元からの連続送信を抑える（1時間に5件まで）
-  const ip = (viaGate(request, env) && request.headers.get("x-gate-ip")) || request.headers.get("CF-Connecting-IP") || "";
+  const ip = (viaGate(request) && request.headers.get("x-gate-ip")) || request.headers.get("CF-Connecting-IP") || "";
   const key = await hash(ip);
   const since = Date.now() - 3600e3;
   const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM feedback WHERE ip = ?1 AND at > ?2").bind(key, since).first())?.n || 0;
