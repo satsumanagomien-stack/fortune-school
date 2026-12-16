@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  var LP = "https://claude.ai/artifact/ARdeb584YFKHCU1jpW7HsR"; // 講座案内ページ（公開時に正式URLへ差し替え）
+  var LP = "https://euphoria-edu.jp/hoshifuda/"; // 講座案内ページ（会社ホームページ）
 
   var TRIAL = [
     { href: "/trial/01.html", t: "はじめに：タロットと星はなぜ組み合わせられるのか" },
