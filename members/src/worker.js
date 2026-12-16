@@ -31,9 +31,19 @@ function planOf(email, env, area) {
   return "basic";
 }
 
+// 公開アドレスは会社のドメイン（trial.／course.euphoria-edu.jp）。会社のCloudflareアカウントの入口 Worker
+// （astro-trial-gate／astro-course-gate）がここへ中継し、Cloudflare が「CF-Worker: euphoria-edu.jp」をつけます。
+// GATE_ON が "1" のとき、それ以外の直接のアクセスは公開アドレス（PUBLIC_ORIGIN）へ移します。
+function viaGate(request) {
+  return request.headers.get("cf-worker") === "euphoria-edu.jp";
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (env.GATE_ON === "1" && env.PUBLIC_ORIGIN && !viaGate(request)) {
+      return Response.redirect(env.PUBLIC_ORIGIN + url.pathname + url.search, 302);
+    }
 
     const email = await verifyAccess(request, env);
     if (!email) return page(403, "ログインが必要です", "このページは受講者専用です。案内メールに記載のURLから、登録したメールアドレスでログインしてください。");
