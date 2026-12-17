@@ -15,9 +15,12 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },
-  // TEAM_DOMAIN と POLICY_AUD は Cloudflare の管理画面（設定 → 変数）で入力します。
+  // TEAM_DOMAIN と POLICY_AUD は下の vars に書いてあります（会社アカウントの Zero Trust）。
   // keep_vars: true なので、デプロイしても管理画面の値は消えません。
   "keep_vars": true,
-  "vars": { "AREA": "trial", "PUBLIC_ORIGIN": "https://trial.euphoria-edu.jp", "GATE_ON": "0" }
+  "vars": { "AREA": "trial", "PUBLIC_ORIGIN": "https://trial.euphoria-edu.jp", "GATE_ON": "1",
+    // ログインの鍵：会社アカウントの Zero Trust（アプリ「星札クロスリーディング講座 体験コース」）
+    "TEAM_DOMAIN": "https://euphoria-edu.cloudflareaccess.com",
+    "POLICY_AUD": "e3af0d4d51e4bbfa0145c293bd725e34b089cc90115c6dde5ea3660b60f47200" }
   ,"stream": { "binding": "STREAM" }
 }

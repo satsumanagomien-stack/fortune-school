@@ -16,7 +16,10 @@
     "not_found_handling": "404-page"
   },
   "keep_vars": true,
-  "vars": { "AREA": "course", "PUBLIC_ORIGIN": "https://course.euphoria-edu.jp", "GATE_ON": "0" }
+  "vars": { "AREA": "course", "PUBLIC_ORIGIN": "https://course.euphoria-edu.jp", "GATE_ON": "1",
+    // ログインの鍵：会社アカウントの Zero Trust（アプリ「星札クロスリーディング講座」）
+    "TEAM_DOMAIN": "https://euphoria-edu.cloudflareaccess.com",
+    "POLICY_AUD": "c907afce679bb20d97c78ff4d00db31d324728a110569d6c95a9925082ef8642" }
   ,"stream": { "binding": "STREAM" }
   // 受講者の進み具合（本講座のみ）
   ,"d1_databases": [{ "binding": "DB", "database_name": "astro-progress", "database_id": "d4c1bc72-483a-404d-9916-e58142c561a0" }]
