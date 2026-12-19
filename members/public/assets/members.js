@@ -124,6 +124,8 @@
   var bare = function (p) { return p.replace(/index(\.html)?$/, "").replace(/\.html$/, ""); };
   var path = bare(location.pathname);
   var isCourse = path.indexOf("/course/") === 0;
+  // 本講座のサイト（course.euphoria-edu.jp）で体験と同じレッスン（第1章1-1〜1-3）を開いたときは、本講座の画面として扱う
+  var onCourseSite = /^(course\.|astro-course\.)/.test(location.hostname);
   var params = new URLSearchParams(location.search);
 
   function el(tag, attrs, html) {
@@ -136,11 +138,11 @@
 
   // ---- ヘッダーとフッター ----
   var header = el("header", { "class": "site-header" },
-    '<div class="inner"><a class="brand" href="' + (isCourse ? "/course/" : "/trial/") + '">星札クロスリーディング講座<small>' + (isCourse ? "受講者専用ページ" : "体験コース") + '</small></a>' +
-    '<nav class="site-nav">' + (isCourse ? '<a href="/course/">目次</a>' : '<a href="/trial/">体験コース</a><a href="' + LP + '" target="_blank" rel="noopener">本講座のご案内</a>') +
+    '<div class="inner"><a class="brand" href="' + (isCourse || onCourseSite ? "/course/" : "/trial/") + '">星札クロスリーディング講座<small>' + (isCourse || onCourseSite ? "受講者専用ページ" : "体験コース") + '</small></a>' +
+    '<nav class="site-nav">' + (isCourse || onCourseSite ? '<a href="/course/">目次</a>' : '<a href="/trial/">体験コース</a><a href="' + LP + '" target="_blank" rel="noopener">本講座のご案内</a>') +
     '<a href="/cdn-cgi/access/logout">ログアウト</a></nav></div>');
   document.body.insertBefore(header, document.body.firstChild);
-  var footer = el("footer", { "class": "site-footer" }, '<div class="inner"><span>© 星札クロスリーディング講座｜ユーフォリア占術スクール</span><span id="who"></span></div>');
+  var footer = el("footer", { "class": "site-footer" }, '<div class="inner"><span>© 星札クロスリーディング講座｜株式会社ユーフォリア</span><span id="who"></span></div>');
   document.body.appendChild(footer);
   document.body.insertBefore(el("p", { "class": "copy-note" }, "教材の複製・録画・転載・共有は禁止されています。"), footer);
 
@@ -212,7 +214,7 @@
     var idx = TRIAL.findIndex(function (l) { return bare(l.href) === path; });
     var layout = el("div", { "class": "wrap lesson-layout" });
     var side = el("nav", { "class": "sidebar", "aria-label": "レッスン一覧" },
-      "<h2>体験コース</h2><ol>" + TRIAL.map(function (l, i) {
+      (onCourseSite ? '<h2><a href="/course/chapter.html?c=1">第1章</a></h2><ol>' : "<h2>体験コース</h2><ol>") + TRIAL.map(function (l, i) {
         return '<li><a href="' + l.href + '"' + (i === idx ? ' aria-current="page"' : "") + '><span class="num">' + (i + 1) + "</span>" + esc(l.t) + "</a></li>";
       }).join("") + "</ol>");
     main.parentNode.insertBefore(layout, main);
@@ -220,6 +222,13 @@
     layout.appendChild(main);
     var foot = el("div", { "class": "lesson-foot" });
     var prev = TRIAL[idx - 1], next = TRIAL[idx + 1];
+    if (onCourseSite) {
+      // 本講座では、1-3 のあとは章のページの 1-4 へ、1-1 の前は第1章のページへ戻る
+      if (!prev) prev = { href: "/course/chapter.html?c=1", t: "第1章 " + CH[0].t };
+      if (!next) next = { href: "/course/chapter.html?c=1#l4", t: CH[0].ls[3][0] };
+      var cta = main.querySelector(".cta");
+      if (cta) cta.remove();
+    }
     foot.innerHTML = '<div class="pager">' +
       (prev ? '<a href="' + prev.href + '"><small>前のレッスン</small>' + esc(prev.t) + "</a>" : "<span></span>") +
       (next ? '<a class="next" href="' + next.href + '"><small>次のレッスン</small>' + esc(next.t) + "</a>" : "") + "</div>";
@@ -247,7 +256,11 @@
     }).join("") + "</ol>";
     if (EXTRA[n]) html += EXTRA[n]();
     c.ls.forEach(function (l, i) {
-      if (typeof l[1] === "string") return;
+      if (typeof l[1] === "string") {
+        // 体験講座と同じレッスン（別ページ）：順番がわかるように、ここに見出しと入口を置く
+        html += '<section id="l' + (i + 1) + '"><h2>' + n + "-" + (i + 1) + " " + esc(l[0]) + '</h2><div class="box"><p>このレッスンは、体験講座と同じ内容のページで学びます。動画・テキスト・ワークがそろっています。</p><p><a class="btn-lesson" href="' + l[1] + '">レッスン' + n + "-" + (i + 1) + "を開く →</a></p></div></section>";
+        return;
+      }
       html += '<section id="l' + (i + 1) + '"><h2>' + n + "-" + (i + 1) + " " + esc(l[0]) + "</h2>" +
         (/テスト/.test(l[0]) ? "" : '<div class="video" data-l="c' + n + "-" + (i + 1) + '"></div>') +
         '<div class="box point"><p class="box-title">このレッスンの要点</p><ul>' + l[1].map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></div>" +
