@@ -1,0 +1,21 @@
+{
+  // 星札クロスリーディング講座の入口LP（SNS広告から来た人が最初に見るページ）。ログインなしで開ける。
+  // Cloudflare の「Workers → 作成 → リポジトリをインポート」で使う設定：
+  //   ルートディレクトリ: start
+  //   デプロイコマンド:   npx wrangler deploy
+  "name": "astro-start",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash"
+  },
+  // 1＝公開アドレス start.euphoria-edu.jp（会社アカウントの astro-start-gate が中継）以外からのアクセスを、公開アドレスへ移す。
+  // 入口の設定が終わるまでは "0" にしておく（workers.dev のアドレスで中身を確かめられる）。
+  "vars": { "GATE_ON": "0" },
+  "d1_databases": [{ "binding": "DB", "database_name": "astro-progress", "database_id": "d4c1bc72-483a-404d-9916-e58142c561a0" }]
+}

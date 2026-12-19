@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>タロットと星を重ねて読む｜星札クロスリーディング講座</title>
+<meta name="description" content="タロットの「答え」を、星の「時」で確かめる。カードと西洋占星術を重ねて読むオンライン講座です。完全初心者から、自分のペースで。">
+<meta property="og:title" content="タロットと星を重ねて読む｜星札クロスリーディング講座">
+<meta property="og:description" content="カードと西洋占星術を重ねて読むオンライン講座。株式会社ユーフォリア">
+<meta property="og:image" content="https://start.euphoria-edu.jp/cards/17.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17141c;--mute:#5a5563;--line:#e3e0e8;--panel:#f5f3f8;--blue:#1f3a93;--red:#c9361f;--yel:#f2c230;--night:#121a45}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;color:var(--ink);background:#fff;font-size:16px;line-height:1.85;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;line-height:1.3;margin:0 0 .6em}
+h2{font-size:clamp(24px,6.4vw,34px)}
+h3{font-size:19px}
+p{margin:0 0 1em}
+img{max-width:100%;height:auto;display:block}
+.in{max-width:680px;margin:0 auto;padding:0 20px}
+section{padding:56px 0}
+.panel{background:var(--panel)}
+.dark{background:var(--night);color:#fff}
+.dark p,.dark li{color:#e4e8ff}
+.eyebrow{font-size:13px;letter-spacing:.18em;color:var(--red);font-weight:700;margin:0 0 6px}
+.dark .eyebrow{color:var(--yel)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:420px;min-height:58px;margin:0 auto;border-radius:99px;background:var(--red);color:#fff;font-weight:700;font-size:18px;text-decoration:none;box-shadow:0 6px 18px #c9361f44}
+.btn:active{transform:translateY(1px)}
+.btn small{font-weight:400;font-size:13px;opacity:.9}
+.btnnote{text-align:center;font-size:13px;color:var(--mute);margin:10px 0 0}
+.dark .btnnote{color:#c5cbef}
+/* hero */
+#hero{padding:40px 0 48px;background:radial-gradient(120% 80% at 50% 0%,#2a3a8c 0%,var(--night) 60%);color:#fff;text-align:center;overflow:hidden}
+#hero .brand{font-family:"Shippori Mincho B1",serif;font-size:14px;letter-spacing:.12em;color:var(--yel);margin:0 0 18px}
+#hero h1{font-size:clamp(23px,7.3vw,46px);margin:0 0 14px}
+.nb{display:inline-block}
+h1,h2,h3,p{text-wrap:pretty}
+#hero .lead{color:#dfe4ff;font-size:16px;margin:0 auto 22px;max-width:30em}
+.fan{position:relative;height:230px;margin:0 auto 26px;max-width:340px}
+.fan img{position:absolute;bottom:0;left:50%;width:120px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;box-shadow:0 10px 24px #0008;transform-origin:50% 110%}
+.fan img:nth-child(1){transform:translateX(-50%) rotate(-16deg) translateX(-62px)}
+.fan img:nth-child(2){transform:translateX(-50%) translateY(-14px);z-index:2;width:132px}
+.fan img:nth-child(3){transform:translateX(-50%) rotate(16deg) translateX(62px)}
+.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 26px;padding:0;list-style:none}
+.tags li{border:1px solid #ffffff55;border-radius:99px;padding:2px 12px;font-size:13.5px;color:#fff}
+/* worries */
+.worry{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:10px}
+.worry li{background:#fff;border-radius:12px;padding:14px 16px 14px 46px;position:relative;border:1px solid var(--line)}
+.worry li::before{content:"？";position:absolute;left:14px;top:14px;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;line-height:22px;text-align:center;font-weight:700}
+/* zodiac */
+.signs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}
+.signs button{font:inherit;font-size:14px;line-height:1.3;padding:10px 2px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;min-height:56px}
+.signs button span{display:block;font-size:20px;line-height:1.1;margin-bottom:2px}
+.signs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.reveal{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;background:#fff;border-radius:14px;padding:16px;border:1px solid var(--line)}
+.reveal img{width:120px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;box-shadow:0 6px 14px #0003}
+.reveal .nm{font-family:"Shippori Mincho B1",serif;font-size:22px;margin:0 0 2px}
+.reveal .dt{font-size:13px;color:var(--mute);margin:0 0 6px}
+.reveal .kw{font-weight:700;color:var(--red);margin:0 0 6px}
+.reveal .tx{font-size:14.5px;margin:0}
+.small{font-size:13px;color:var(--mute)}
+/* bridge */
+.two{display:grid;gap:12px;margin:18px 0}
+.two div{border-radius:12px;padding:16px;background:#ffffff14;border:1px solid #ffffff33}
+.two b{display:block;font-family:"Shippori Mincho B1",serif;font-size:19px;color:var(--yel);margin-bottom:2px}
+/* steps */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.steps .k{width:48px;height:48px;border-radius:12px;background:var(--blue);color:#fff;font-family:"Shippori Mincho B1",serif;font-size:24px;display:flex;align-items:center;justify-content:center}
+.steps h3{margin:0 0 2px;font-size:17px}
+.steps p{margin:0;font-size:14.5px}
+/* curriculum */
+.mods{list-style:none;margin:0;padding:0;counter-reset:m;display:grid;gap:6px}
+.mods li{counter-increment:m;padding:10px 0 10px 56px;position:relative;border-bottom:1px solid var(--line)}
+.mods li::before{content:counter(m)"章";position:absolute;left:0;top:10px;font-family:"Shippori Mincho B1",serif;color:var(--red);font-weight:800}
+.mods b{display:block}
+.mods span{font-size:14px;color:var(--mute)}
+/* future */
+.scenes{display:grid;gap:12px;margin:18px 0}
+.scene{border-left:4px solid var(--yel);padding:4px 0 4px 14px}
+.scene b{display:block;font-family:"Shippori Mincho B1",serif;font-size:18px;color:#fff}
+/* price */
+.plans{display:grid;gap:10px}
+.pl{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}
+.pl b{font-family:"Shippori Mincho B1",serif;font-size:18px}
+.pl .yen{font-weight:700;font-size:18px;color:var(--red);white-space:nowrap}
+.pl p{grid-column:1/-1;margin:4px 0 0;font-size:14.5px}
+.note{background:#fff8e3;border-radius:12px;padding:14px 16px;font-size:14.5px;margin:16px 0 0}
+/* flow */
+.flow{list-style:none;margin:0;padding:0;counter-reset:f;display:grid;gap:10px}
+.flow li{counter-increment:f;position:relative;padding:14px 14px 14px 56px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:14.5px}
+.flow li::before{content:counter(f);position:absolute;left:14px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;text-align:center;line-height:28px;font-size:14px}
+.flow b{display:block;font-size:16px}
+/* faq */
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:700;padding:12px 28px 12px 0;position:relative;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";position:absolute;right:2px;top:12px;color:var(--red)}
+details[open] summary::after{content:"－"}
+details p{font-size:15px;margin:0 0 12px}
+/* footer */
+footer{background:#17141c;color:#cfcad6;padding:40px 0 60px;font-size:14px}
+footer a{color:#fff}
+footer dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:4px 12px;margin:0 0 18px}
+footer dd{margin:0}
+footer ul{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:6px}
+.final{text-align:center}
+</style>
+</head>
+<body>
+
+<!-- 1. 最初の画面 -->
+<section id="hero">
+  <div class="in">
+    <p class="brand">星札クロスリーディング講座</p>
+    <h1><span class="nb">タロットの「答え」を、</span><span class="nb">星の「時」で確かめる。</span></h1>
+    <p class="lead">カードと西洋占星術を重ねて読む、オンライン講座です。<br>完全初心者から、自分のペースで学べます。</p>
+    <div class="fan" aria-hidden="true">
+      <img src="cards/04.webp" alt="" width="360" height="540">
+      <img src="cards/17.webp" alt="" width="360" height="540">
+      <img src="cards/01.webp" alt="" width="360" height="540">
+    </div>
+    <ul class="tags"><li>完全初心者から</li><li>オンライン・自分のペースで</li><li>受講期限なし</li></ul>
+    <a class="btn js-go" href="/go">講座の内容を見る</a>
+    <p class="btnnote">講座案内ページ（euphoria-edu.jp）へ移動します</p>
+  </div>
+</section>
+
+<!-- 2. こんな迷いはありませんか -->
+<section class="panel">
+  <div class="in">
+    <p class="eyebrow">WORRIES</p>
+    <h2>こんな迷いはありませんか</h2>
+    <ul class="worry">
+      <li>カードの意味は覚えたのに、読むたびに答えが揺れる</li>
+      <li>「それはいつ？」と聞かれると、「近いうちに」としか言えない</li>
+      <li>自分の読みに、根拠を持てない</li>
+      <li>タロットと占星術、どちらから学べばいいか迷っている</li>
+    </ul>
+    <p>星札クロスリーディング講座は、カードと星を重ねて読むことで、こうした迷いに「手順」で向き合う講座です。</p>
+  </div>
+</section>
+
+<!-- 3. 星座別動画で、まず自分の星を見る -->
+<section>
+  <div class="in">
+    <p class="eyebrow">ZODIAC</p>
+    <h2>まず、自分の星座の<br>カードを見てみましょう</h2>
+    <p>12星座には、それぞれ結びつく大アルカナのカードがあります。SNSの星座別動画で紹介しているカードです。自分の星座を押してみてください。</p>
+    <div class="signs" id="signs" role="group" aria-label="星座を選ぶ"></div>
+    <div class="reveal" id="reveal" aria-live="polite">
+      <img id="rvImg" src="cards/04.webp" alt="皇帝のカード"  width="360" height="540">
+      <div>
+        <p class="nm" id="rvName">牡羊座 × 皇帝</p>
+        <p class="dt" id="rvDate">3/21〜4/19</p>
+        <p class="kw" id="rvKw">責任・統率・安定</p>
+        <p class="tx" id="rvTx">自分で決めて進む力を表すカードです。</p>
+      </div>
+    </div>
+    <p class="small" style="margin-top:10px">※星座の境目の日に生まれた方は、生まれた年と時刻によって星座が変わる場合があります。カードの言葉は、講座で使う対応表のキーワードです。占いの結果を決めつけるものではありません。</p>
+  </div>
+</section>
+
+<!-- 4. カードと星を重ねて読むとは -->
+<section class="dark">
+  <div class="in">
+    <p class="eyebrow">WHY</p>
+    <h2>星座の話は、ここから<br>「読み方」につながります</h2>
+    <p>78枚のタロットには、それぞれ星座や惑星が結びついています。この対応を知ると、カードと星を重ねて読めるようになります。</p>
+    <div class="two">
+      <div><b>タロットは「いま」</b>いま何が起きているかを映すのが得意です。</div>
+      <div><b>占星術は「いつ」</b>いつ、どんな流れが来るかを測るのが得意です。</div>
+    </div>
+    <p>二つで同じ答えが出たところは「確度の高い結論」として、片方だけのところは「可能性」として、分けて伝えます。そうすることで、読みのブレを減らしていきます。</p>
+  </div>
+</section>
+
+<!-- 5. 学べること -->
+<section>
+  <div class="in">
+    <p class="eyebrow">METHOD</p>
+    <h2>学べること<br><span style="font-size:.7em">独自の手順「星札クロスチェック法」</span></h2>
+    <ol class="steps">
+      <li><span class="k">問</span><div><h3>問いを設計する</h3><p>対象・期間・主体をはっきりさせた問いに直してから読みます。</p></div></li>
+      <li><span class="k">引</span><div><h3>星位照合スプレッド</h3><p>7つの天体に1枚ずつカードを置く、独自のスプレッドで読みます。</p></div></li>
+      <li><span class="k">照</span><div><h3>星と照らし合わせる</h3><p>出たカードの星の対応を、相談者の出生図と今の星回りに重ねます。</p></div></li>
+      <li><span class="k">記</span><div><h3>的中ログに記す</h3><p>予測と結果を記録し、自分の読みの癖を見直します。</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 6. 講座の内容 -->
+<section class="panel">
+  <div class="in">
+    <p class="eyebrow">CURRICULUM</p>
+    <h2>講座の内容　全8章・48レッスン</h2>
+    <p>1レッスンは、要点をまとめた約2分の動画と、読んで学ぶテキスト・確認クイズでできています。テキストは全体で約11万字。標準ペースで約3か月、受講期限はありません。</p>
+    <ol class="mods">
+      <li><b>二つの体系の地図</b><span>タロット78枚の構造と占星術の全体像</span></li>
+      <li><b>星の基本語彙</b><span>12星座・10天体・12ハウス</span></li>
+      <li><b>数札とデカン</b><span>小アルカナ40枚を星で読む</span></li>
+      <li><b>コートカードと人物</b><span>16枚を性格・年齢・時期で読む</span></li>
+      <li><b>出生図とパーソナルカード</b><span>太陽・月・ASCの三本柱</span></li>
+      <li><b>時を読む</b><span>トランジット・月相・周期</span></li>
+      <li><b>星位照合スプレッド</b><span>独自の7天体スプレッドと共鳴判定</span></li>
+      <li><b>鑑定実践とプロの心得</b><span>問いの設計から伝え方、倫理まで</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 未来の姿 -->
+<section class="dark">
+  <div class="in">
+    <p class="eyebrow">FUTURE</p>
+    <h2>自分の言葉で読めるようになると、<br>こんな場面を目指せます</h2>
+    <div class="scenes">
+      <div class="scene"><b>小さな席で、話を聞きながら</b>カフェの一角で、相手の話に耳を傾けながら、カードと星を並べて読み解く。</div>
+      <div class="scene"><b>自宅の一角から、オンラインで</b>机のまわりを整えて、画面ごしに一人ひとりと向き合う。</div>
+      <div class="scene"><b>星座の言葉を、少しずつ発信</b>星座ごとの短い言葉や動画を届けて、自分の読み方を知ってもらう。</div>
+      <div class="scene"><b>落ち着いて、根拠を添えて伝える</b>「なぜそう読めるのか」を自分の言葉で説明できる。</div>
+    </div>
+    <p class="small" style="color:#c5cbef">どの場面も、講座で学んだあとの練習や経験の積み重ね、発信や場づくりを続けた先に目指せる姿です。収入や集客、占いの的中をお約束するものではありません。</p>
+  </div>
+</section>
+
+<!-- 7. 料金と含まれるもの -->
+<section>
+  <div class="in">
+    <p class="eyebrow">PRICE</p>
+    <h2>料金と含まれるもの</h2>
+    <p class="small">価格はすべて税込。くわしい内容と最新の条件は、講座案内ページをご確認ください。</p>
+    <div class="plans">
+      <div class="pl"><b>体験講座</b><span class="yen">3,300円</span><p>第1章の冒頭レッスン（約40分）。受講から14日以内に本講座へ申し込むと全額差し引き</p></div>
+      <div class="pl"><b>ベーシック</b><span class="yen">39,800円</span><p>全8章48レッスンの動画・テキスト、章末テスト／特典：大アルカナ22枚（実物）</p></div>
+      <div class="pl"><b>スタンダード</b><span class="yen">128,000円</span><p>ベーシックの内容＋補講動画6本・鑑定添削20件・修了証／特典：フルデッキ78枚（実物）</p></div>
+      <div class="pl"><b>プロフェッショナル</b><span class="yen">298,000円</span><p>スタンダードの内容＋補講12本・添削40件・文章での個別指導6回など／特典：フルデッキ78枚＋対応早見表（実物）</p></div>
+    </div>
+    <div class="note">お支払いはSquareのオンライン決済（クレジットカード）です。デジタル教材のため、お申し込み・決済完了後の返金・キャンセルはお受けしていません。お申し込み前に、体験講座で内容をご確認いただけます。お申し込みは18歳以上の方に限ります。</div>
+  </div>
+</section>
+
+<!-- 8. 申し込みから開始までの流れ -->
+<section class="panel">
+  <div class="in">
+    <p class="eyebrow">FLOW</p>
+    <h2>申し込みから開始までの流れ</h2>
+    <ol class="flow">
+      <li><b>講座案内ページでプランを選ぶ</b>確認事項に同意して、Squareの決済へ進みます。</li>
+      <li><b>お支払い完了のメール</b>Squareから届きます。</li>
+      <li><b>3営業日以内に、受講ページのご案内</b>co.ltd.euphoria@gmail.com からメールが届きます。</li>
+      <li><b>メールアドレスでログイン</b>届いた6桁の確認コードを入れると、受講ページが開きます（パスワードはありません）。</li>
+      <li><b>特典のカードが届く</b>ベーシック・スタンダード・プロフェッショナルの方へ、決済確認後7営業日以内に発送します。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 9. よくある質問 -->
+<section>
+  <div class="in">
+    <p class="eyebrow">FAQ</p>
+    <h2>よくある質問</h2>
+    <details><summary>タロットも占星術もまったく初めてです。</summary><p>大丈夫です。第1章は「カードと星の地図」を作るところから始めます。専門用語は登場するたびに解説し、テキストに用語集もつけています。</p></details>
+    <details><summary>本当に当たるようになりますか。</summary><p>占いの結果を保証することは誰にもできません。この講座でお伝えするのは、問いの設計・二つの体系での照合・的中ログによる検証という、読みのブレを減らし、ご自分で見直せるようになるための手順です。</p></details>
+    <details><summary>受講期間はどのくらいですか。</summary><p>標準ペースで約3か月です。受講期限はないため、ご自分のペースで進められます。</p></details>
+    <details><summary>申し込み後に返金はできますか。</summary><p>デジタル教材のため、お申し込み・決済完了後の返金はお受けしていません。お申し込み前に、体験講座（3,300円）で内容をご確認いただけます。</p></details>
+    <details><summary>途中で上位プランに変更できますか。</summary><p>できます。お支払い済みの金額を差し引いた差額で変更できます。</p></details>
+    <p class="small" style="margin-top:14px">ほかの質問と回答は、講座案内ページの「よくある質問」にあります。</p>
+  </div>
+</section>
+
+<!-- 11. 最後の行動ボタン -->
+<section class="dark final">
+  <div class="in">
+    <h2>カードと星を、<br>重ねて読んでみませんか</h2>
+    <p>料金・カリキュラム・お申し込みは、講座案内ページにまとめています。</p>
+    <a class="btn js-go" href="/go">講座の内容を見る</a>
+    <p class="btnnote">講座案内ページ（euphoria-edu.jp）へ移動します</p>
+  </div>
+</section>
+
+<!-- 10. 運営者情報 -->
+<footer>
+  <div class="in">
+    <dl>
+      <dt>講座名</dt><dd>星札クロスリーディング講座</dd>
+      <dt>運営</dt><dd>株式会社ユーフォリア</dd>
+      <dt>所在地</dt><dd>〒892-0834 鹿児島県鹿児島市南林寺町19-3 第一トーカン1-G</dd>
+      <dt>お問い合わせ</dt><dd><a href="mailto:co.ltd.euphoria@gmail.com">co.ltd.euphoria@gmail.com</a></dd>
+    </dl>
+    <ul>
+      <li><a href="https://euphoria-edu.jp/hoshifuda/">特定商取引法に基づく表記</a>（講座案内ページの下部）</li>
+      <li><a href="https://euphoria-edu.jp/hoshifuda/privacy/">プライバシーポリシー</a></li>
+    </ul>
+    <p class="small" style="color:#9a94a3">このページでは、どの投稿から来たか（リンクの目印）と、ボタンが押された回数だけを記録しています。お名前やメールアドレスなどの個人情報は集めていません。</p>
+    <p class="small" style="color:#9a94a3">© 株式会社ユーフォリア</p>
+  </div>
+</footer>
+
+<script>
+// 12星座とカード（講座案内ページの対応表と同じ）
+const S=[["♈","牡羊座","3/21〜4/19","皇帝","04","責任・統率・安定","自分で決めて進む力を表すカードです。"],
+["♉","牡牛座","4/20〜5/20","教皇","05","信頼・伝統・助言","確かなものを受けつぐ力を表すカードです。"],
+["♊","双子座","5/21〜6/21","恋人","06","選択・調和・ときめき","対話の中で選びとる力を表すカードです。"],
+["♋","蟹座","6/22〜7/22","戦車","07","前進・勝利・意志の力","守りたいものを原動力に進むカードです。"],
+["♌","獅子座","7/23〜8/22","力","08","勇気・忍耐・優しさ","穏やかさで状況を動かす力を表すカードです。"],
+["♍","乙女座","8/23〜9/22","隠者","09","探求・内省・知恵","一人で考え抜く時間を表すカードです。"],
+["♎","天秤座","9/23〜10/22","正義","11","公正・判断・バランス","事実で釣り合いをとる力を表すカードです。"],
+["♏","蠍座","10/23〜11/21","死神","13","終わりと再生・変容","一つの章を閉じて、次へ進むカードです。"],
+["♐","射手座","11/22〜12/21","節制","14","調和・節度・交流","異なるものを混ぜ合わせるカードです。"],
+["♑","山羊座","12/22〜1/19","悪魔","15","執着・欲望・現実的な力","現実を動かす強い力と、その扱い方を問うカードです。"],
+["♒","水瓶座","1/20〜2/18","星","17","希望・理想・癒やし","理想を言葉にしていくカードです。"],
+["♓","魚座","2/19〜3/20","月","18","不安・曖昧さ・潜在意識","まだ見えない部分に目を向けるカードです。"]];
+const box=document.getElementById("signs");
+function show(i){const s=S[i];
+  document.getElementById("rvImg").src="cards/"+s[4]+".webp";
+  document.getElementById("rvImg").alt=s[3]+"のカード";
+  document.getElementById("rvName").textContent=s[1]+" × "+s[3];
+  document.getElementById("rvDate").textContent=s[2];
+  document.getElementById("rvKw").textContent=s[5];
+  document.getElementById("rvTx").textContent=s[6];
+  box.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-pressed",j===i?"true":"false"));}
+box.innerHTML=S.map((s,i)=>`<button type="button" aria-pressed="false"><span aria-hidden="true">${s[0]}\uFE0E</span>${s[1]}</button>`).join("");
+box.querySelectorAll("button").forEach((b,i)=>b.addEventListener("click",()=>show(i)));
+// 投稿ごとの星座で最初の表示を選ぶ（例：utm_content=aries）
+const EN=["aries","taurus","gemini","cancer","leo","virgo","libra","scorpio","sagittarius","capricorn","aquarius","pisces"];
+const q=new URLSearchParams(location.search);
+const k=EN.indexOf((q.get("utm_content")||"").toLowerCase());
+show(k>=0?k:0);
+// 行動ボタンに、来た投稿の目印（utm_*）を引きつぐ
+const keep=new URLSearchParams();
+["utm_source","utm_medium","utm_campaign","utm_content"].forEach(n=>{const v=q.get(n);if(v)keep.set(n,v)});
+const qs=keep.toString();
+if(qs)document.querySelectorAll(".js-go").forEach(a=>a.href="/go?"+qs);
+</script>
+</body>
+</html>
