@@ -149,6 +149,7 @@
   fetch("/api/me").then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
     if (me && me.email) document.getElementById("who").textContent = "ログイン中：" + me.email;
     if (me && (me.plan === "standard" || me.plan === "pro")) {
+      var st = document.getElementById("start-tensaku"); if (st) st.hidden = false;
       var hb = document.getElementById("hoko-box");
       if (hb) hb.hidden = false;
     }
@@ -223,6 +224,7 @@
     var foot = el("div", { "class": "lesson-foot" });
     var prev = TRIAL[idx - 1], next = TRIAL[idx + 1];
     if (onCourseSite) {
+      if (idx >= 0) try { localStorage.setItem("hf_last", JSON.stringify({ href: TRIAL[idx].href, t: "レッスン1-" + (idx + 1) + " " + TRIAL[idx].t })); } catch (e) { }
       // 本講座では、1-3 のあとは章のページの 1-4 へ、1-1 の前は第1章のページへ戻る
       if (!prev) prev = { href: "/course/chapter.html?c=1", t: "第1章 " + CH[0].t };
       if (!next) next = { href: "/course/chapter.html?c=1#l4", t: CH[0].ls[3][0] };
@@ -241,6 +243,20 @@
     toc.innerHTML = CH.map(function (c, i) {
       return '<li><a href="/course/chapter.html?c=' + (i + 1) + '"><span class="n">' + (i + 1) + '章</span><span><span class="t">' + esc(c.t) + '</span><span class="d">' + esc(c.d) + "（全" + c.ls.length + "レッスン）</span></span></a></li>";
     }).join("");
+    // ---- 学びの入口：「続きから学ぶ」と、困ったときの行き先 ----
+    var last = null;
+    try { last = JSON.parse(localStorage.getItem("hf_last") || "null"); } catch (e) { }
+    var go = last && last.href ? last : { href: "/course/chapter.html?c=1", t: "第1章 " + CH[0].t };
+    var start = el("div", { "class": "start-box", id: "start-box" },
+      '<p class="start-title">迷ったら、ここから</p>' +
+      '<ol class="start-steps">' +
+      '<li><b>' + (last ? "続きから学ぶ" : "第1章からはじめる") + '</b><span>1レッスンは約2分の動画とテキスト、確認クイズです。</span>' +
+      '<a class="btn-lesson" href="' + esc(go.href) + '">' + esc(go.t) + ' →</a></li>' +
+      '<li><b>わからないときは、質問する</b><span>どのプランでも月3問まで。3営業日以内にお返事します。</span><a class="start-link" href="/course/shitsumon/">質問する →</a></li>' +
+      '<li id="start-tensaku" hidden><b>自分の鑑定文を見てほしいときは、添削</b><span>直しどころと直した例を、3営業日以内にお返しします。</span><a class="start-link" href="/course/tensaku/">鑑定添削を提出する →</a></li>' +
+      '</ol><p class="start-note">対応表・記入シートなどの教材は、このページのいちばん下にあります。</p>');
+    var tocTitle = toc.previousElementSibling;
+    toc.parentNode.insertBefore(start, tocTitle && tocTitle.classList.contains("section-title") ? tocTitle : toc);
   }
 
   // ---- 本講座：章ページ ----
@@ -249,6 +265,7 @@
     var n = Math.min(Math.max(parseInt(params.get("c"), 10) || 1, 1), CH.length);
     var c = CH[n - 1];
     track("ch" + n);
+    try { localStorage.setItem("hf_last", JSON.stringify({ href: "/course/chapter.html?c=" + n, t: "第" + n + "章 " + c.t })); } catch (e) { }
     document.title = "第" + n + "章 " + c.t + "｜星札クロスリーディング講座";
     var html = '<div class="lesson-head"><p class="crumb"><a href="/course/">目次</a> ＞ 第' + n + '章</p><h1>第' + n + "章 " + esc(c.t) + '</h1><p class="meta">' + esc(c.d) + "</p></div>";
     html += '<ol class="chap-index">' + c.ls.map(function (l, i) {

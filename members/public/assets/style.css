@@ -274,3 +274,10 @@ td.c, th.c { text-align: center; }
 [hidden] { display: none !important; }
 .btn-lesson { display: inline-block; background: var(--accent); color: #fff; padding: 10px 20px; border-radius: 999px; text-decoration: none; font-weight: 700; }
 .btn-lesson:hover { opacity: .9; }
+.start-box { background: var(--surface); border: 2px solid var(--accent); border-radius: 14px; padding: 18px 20px; margin: 8px 0 28px; }
+.start-title { font-weight: 700; font-size: 1.1rem; margin: 0 0 10px; }
+.start-steps { margin: 0; padding-left: 1.4em; display: grid; gap: 14px; }
+.start-steps li b { display: block; }
+.start-steps li span { display: block; color: var(--muted); font-size: .9rem; margin: 2px 0 8px; }
+.start-link { font-weight: 700; color: var(--accent); }
+.start-note { font-size: .85rem; color: var(--muted); margin: 14px 0 0; }
