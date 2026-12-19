@@ -57,6 +57,7 @@ export default {
     if (path === "/api/me") return json({ email, area, plan });
     if (path === "/api/progress" && request.method === "POST") return saveProgress(request, env, email, area);
     if (path === "/admin" || path.startsWith("/admin/")) return admin(request, env, email, url);
+    if (area === "course" && (path === "/course/tensaku" || path === "/course/tensaku/")) return tensaku(request, env, email, plan, url);
 
     if (area === "trial" && !TRIAL_PATHS.some((p) => path.startsWith(p)) && path !== "/trial") {
       return Response.redirect(new URL("/trial/", url), 302);
@@ -199,6 +200,19 @@ async function admin(request, env, email, url) {
   if (!isAdmin(email, env) || !env.DB) return page(404, "ページが見つかりません", "<a href=\"/course/\">目次に戻る</a>");
   if (request.method === "POST") {
     const form = await request.formData();
+    const action = String(form.get("action") || "");
+    if (action === "reply") {
+      const id = +form.get("id");
+      const reply = String(form.get("reply") || "").trim();
+      if (id && reply) await env.DB.prepare("UPDATE tensaku SET reply = ?1, replied_at = ?2 WHERE id = ?3").bind(reply, Date.now(), id).run();
+      return Response.redirect(new URL("/admin/#tensaku", url), 303);
+    }
+    if (action === "start") {
+      const who = String(form.get("email") || "").toLowerCase();
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(form.get("start") || ""));
+      if (who && m) await env.DB.prepare("UPDATE tensaku_start SET start_at = ?1 WHERE email = ?2").bind(Date.UTC(+m[1], +m[2] - 1, +m[3]) - 9 * 3600e3, who).run();
+      return Response.redirect(new URL("/admin/#tensaku", url), 303);
+    }
     const who = String(form.get("email") || "").toLowerCase();
     if (who) await env.DB.prepare("INSERT INTO reminders (email, at) VALUES (?1, ?2)").bind(who, Date.now()).run();
     return Response.redirect(new URL("/admin/", url), 303);
@@ -229,12 +243,155 @@ async function admin(request, env, email, url) {
     const mail = `mailto:${encodeURIComponent(u.email)}?subject=${encodeURIComponent("【星札クロスリーディング講座】学習の進み具合はいかがですか")}&body=${encodeURIComponent(body)}`;
     return `<tr class="${stuck ? "stuck" : ""}"><td>${esc(u.email)}</td><td>${PLAN[plan]}</td><td>${day(u.first_at)}</td><td>${day(u.last_at)}<br><small>${idle}日前・${u.visits}回</small></td><td>${maxCh ? `第${maxCh}章` : "－"}</td><td>${tests.length ? tests.map((t) => (t === 8 ? "修了" : t)).join("・") : "－"}</td><td>${items.includes("hoko") ? "○" : "－"}</td><td>${done ? "修了" : stuck ? "<b>止まっています</b>" : "進行中"}</td><td><a class="btn" href="${mail}">催促メールを作る</a><form method="post"><input type="hidden" name="email" value="${esc(u.email)}"><button>送った</button></form><small>前回：${day(remAt[u.email])}</small></td></tr>`;
   }).join("");
+  const tk = await tensakuAdmin(env, (e) => planOf(e, env, "course"));
   const html = `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>受講者の進み具合</title>
 <style>body{font-family:"Yu Gothic",sans-serif;margin:24px;color:#1c2a45}h1{font-size:22px}p{line-height:1.8}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top}th{background:#1c2a45;color:#fff}tr.stuck{background:#fff4e0}small{color:#666}a.btn{display:inline-block;background:#a8721f;color:#fff;padding:4px 10px;border-radius:6px;text-decoration:none;margin-bottom:4px}form{display:inline}button{margin-left:4px}</style>
 <h1>受講者の進み具合</h1><p>本講座の受講ページに1度でもログインした人の一覧です（アクセスの古い順）。最後のアクセスから14日以上たち、修了していない人は<b>色つき</b>で表示します。<br>「催促メールを作る」を押すとメールの下書きが開きます。送ったら「送った」を押すと、前回の日付が記録されます。<br>一度もログインしていない人は、この一覧には出ません。</p>
 <table><tr><th>メール</th><th>プラン</th><th>初回</th><th>最終アクセス</th><th>開いた章（最大）</th><th>合格したテスト</th><th>補講</th><th>状態</th><th>催促</th></tr>${rows || '<tr><td colspan="9">まだ記録がありません</td></tr>'}</table>
 <p><small>件数：${users.length}人</small></p>
+${tk}
 <h2 id="monitor" style="margin-top:40px">モニターの感想（星札アプリ）</h2><p>モニター用アプリ https://monitor.euphoria-edu.jp/ から届いた感想です（新しい順）。講座のページなどで紹介してよいのは「紹介」が「◯ 可」の感想だけです。消去のお申し出があったら、受付番号でこの表から探してください。メールアドレスがある方には、特典として体験講座を無料でご案内します（先着20名・手順書の第5部）。講座のご案内を送ってよいのは「講座案内：希望する」の方だけです。${fb.length ? `平均：分かりやすさ ${avg(fb, "clear")}／また使いたい ${avg(fb, "again")}（5点満点・${fb.length}件）` : ""}</p>
 <table><tr><th>受付番号・日付</th><th>紹介</th><th>お名前</th><th>年代・経験</th><th>使った機能</th><th>分かりやすさ</th><th>また使いたい</th><th>よかったところ</th><th>分かりにくい・欲しい機能</th><th>講座</th><th>値段</th><th>メール（特典の体験講座を送る）</th></tr>${fb.map((r) => `<tr><td>${r.id}<br><small>${day(r.at)}</small></td><td>${r.publish === "紹介可" ? "◯ 可" : r.publish === "紹介不可" ? "<b>✕ 不可</b>" : "（未確認）"}</td><td>${esc(r.name || "－")}</td><td>${esc(r.age)}<br><small>${esc(r.exp)}</small></td><td>${esc(r.used || "－")}</td><td>${r.clear}</td><td>${r.again}</td><td>${esc(r.good || "")}</td><td>${esc(r.want || "")}</td><td>${esc(r.course || "－")}</td><td>${esc(r.price || "－")}</td><td>${esc(r.email || "")}${r.email ? `<br><small>${r.news ? "講座案内：希望する" : "講座案内：送らない"}</small>` : ""}</td></tr>`).join("") || '<tr><td colspan="12">まだ感想はありません</td></tr>'}</table></html>`;
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+}
+
+// ---- 添削の提出（スタンダード20件・プロ40件。申込みから1年）-----------------
+// tensaku       … 提出された鑑定文と、運営からの返却
+// tensaku_start … 1年の期限の起点（はじめは初回ログイン日。管理ページで申込み日に直せます）
+const TENSAKU_QUOTA = { standard: 20, pro: 40 };
+const TENSAKU_MAX = 2400; // 鑑定文は2,000字程度まで（少しの超過は受け付ける）
+const YEAR = 365 * 864e5;
+const escH = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const ymd = (t) => (t ? new Date(t + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, "/") : "－");
+
+async function tensakuTables(env) {
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS tensaku (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, at INTEGER NOT NULL, spread TEXT, question TEXT, cards TEXT, body TEXT, reply TEXT, replied_at INTEGER)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS tensaku_start (email TEXT PRIMARY KEY, start_at INTEGER NOT NULL)"),
+  ]);
+}
+
+async function tensakuStart(env, email) {
+  const row = await env.DB.prepare("SELECT start_at FROM tensaku_start WHERE email = ?1").bind(email).first();
+  if (row) return row.start_at;
+  const u = await env.DB.prepare("SELECT first_at FROM users WHERE email = ?1").bind(email).first();
+  const at = (u && u.first_at) || Date.now();
+  await env.DB.prepare("INSERT OR IGNORE INTO tensaku_start (email, start_at) VALUES (?1, ?2)").bind(email, at).run();
+  return at;
+}
+
+// 3営業日の目安（土日を除いて数える。祝日は含めていません）
+function plus3biz(t) {
+  let d = new Date(t + 9 * 3600e3), n = 0;
+  while (n < 3) { d = new Date(d.getTime() + 864e5); const w = d.getUTCDay(); if (w !== 0 && w !== 6) n++; }
+  return d.getTime() - 9 * 3600e3;
+}
+
+async function tensaku(request, env, email, plan, url) {
+  const quota = TENSAKU_QUOTA[plan] || 0;
+  if (!quota) return page(403, "このページはご利用のプランに含まれていません", "鑑定添削は、スタンダード・プロフェッショナルの方向けです。プランについてのご質問は、案内メールの連絡先までお問い合わせください。<br><a href=\"/course/\">目次に戻る</a>");
+  if (!env.DB) return page(500, "ただいま準備中です", "しばらくしてから、もう一度開いてください。");
+  const me = email.toLowerCase();
+  await tensakuTables(env);
+  const start = await tensakuStart(env, me);
+  const end = start + YEAR;
+  const used = (await env.DB.prepare("SELECT COUNT(*) AS n FROM tensaku WHERE email = ?1").bind(me).first()).n || 0;
+  const left = Math.max(0, quota - used);
+  const open = Date.now() < end;
+
+  if (request.method === "POST") {
+    const back = (q) => Response.redirect(new URL("/course/tensaku/?" + q, url), 303);
+    if (request.headers.get("origin") && request.headers.get("origin") !== url.origin) return back("err=origin");
+    if (!open) return back("err=expired");
+    if (!left) return back("err=full");
+    const f = await request.formData();
+    const spread = f.get("spread") === "3枚引き" ? "3枚引き" : f.get("spread") === "7天体スプレッド" ? "7天体スプレッド" : "";
+    const question = String(f.get("question") || "").trim().slice(0, 300);
+    const cards = String(f.get("cards") || "").trim().slice(0, 1000);
+    const body = String(f.get("body") || "").trim();
+    if (!spread || !question || !cards || body.length < 50) return back("err=empty");
+    if (body.length > TENSAKU_MAX) return back("err=long");
+    if (f.get("agree") !== "1") return back("err=agree");
+    const dup = await env.DB.prepare("SELECT id FROM tensaku WHERE email = ?1 AND body = ?2").bind(me, body).first();
+    if (dup) return back("err=dup");
+    await env.DB.prepare("INSERT INTO tensaku (email, at, spread, question, cards, body) VALUES (?1, ?2, ?3, ?4, ?5, ?6)").bind(me, Date.now(), spread, question, cards, body).run();
+    return back("ok=1");
+  }
+
+  const ERR = {
+    origin: "送信できませんでした。受講ページを開き直して、もう一度お試しください。",
+    expired: "添削の期限を過ぎているため、提出できません。",
+    full: "添削の件数をすべて使い切っているため、提出できません。",
+    empty: "スプレッド・問い・出たカード・鑑定文（50字以上）をすべて入れてください。",
+    long: `鑑定文が長すぎます。${TENSAKU_MAX.toLocaleString()}字以内にまとめてください。`,
+    agree: "「1件として数えます」の確認にチェックを入れてください。",
+    dup: "同じ鑑定文がすでに提出されています（二重送信を防ぐため、受け付けていません）。",
+  };
+  const msg = url.searchParams.get("ok") ? '<div class="box" style="background:var(--ok-soft)"><p class="box-title">提出を受け付けました</p><p>3営業日以内に、このページでお返しします（土日祝・年末年始を除く）。お返ししたら、メールでもお知らせします。</p></div>'
+    : ERR[url.searchParams.get("err")] ? `<div class="box" style="background:#fbe9e7"><p class="box-title">提出できませんでした</p><p>${ERR[url.searchParams.get("err")]}</p></div>` : "";
+  const list = (await env.DB.prepare("SELECT id, at, spread, question, cards, body, reply, replied_at FROM tensaku WHERE email = ?1 ORDER BY at DESC").bind(me).all()).results || [];
+  const PLAN = { standard: "スタンダード", pro: "プロフェッショナル" };
+
+  const form = open && left ? `<h2 class="section-title">鑑定文を提出する</h2>
+<form method="post" class="box tk" onsubmit="this.querySelector('button').disabled=true">
+<p class="box-title">スプレッド</p>
+<label><input type="radio" name="spread" value="7天体スプレッド" required> 7天体スプレッド</label>　<label><input type="radio" name="spread" value="3枚引き"> 3枚引き</label>
+<p class="box-title">問い</p><p class="hint">誰が・いつまでに・何をするために、がわかる問いにします。相談者のお名前は書かず、「Aさん」などの記号にしてください。</p>
+<input name="question" maxlength="300" required placeholder="例：Aさんが、3月末までに転職先を決めるために、いま意識するとよいことは？">
+<p class="box-title">出たカード</p><p class="hint">席（天体）・カード名・正位置／逆位置を書きます。共鳴スコアをつけた方は、点数も書いてください。</p>
+<textarea name="cards" rows="5" maxlength="1000" required placeholder="例：太陽：女帝（正）3点／月：カップの2（逆）1点 …"></textarea>
+<p class="box-title">鑑定文</p><p class="hint">相談者にお伝えする文章のとおりに書きます（2,000字程度まで）。</p>
+<textarea name="body" rows="14" maxlength="${TENSAKU_MAX}" required oninput="this.form.querySelector('.cnt').textContent=this.value.length"></textarea>
+<p class="hint" style="text-align:right"><span class="cnt">0</span>字</p>
+<label><input type="checkbox" name="agree" value="1" required> この提出を添削1件として数えることを確認しました（直した鑑定文を出し直すときも1件です）</label>
+<p style="margin-top:14px"><button type="submit" class="tk-btn">提出する</button></p>
+</form>` : `<div class="box"><p class="box-title">新しい提出は受け付けていません</p><p>${open ? "添削の件数をすべて使い切りました。" : "添削の期限を過ぎました。"}これまでの添削は、下の一覧でいつでも読み返せます。</p></div>`;
+
+  const items = list.map((r, i) => `<details class="box tk-item"${i === 0 ? " open" : ""}><summary><b>${ymd(r.at)}</b>　${escH(r.spread)}　${r.reply ? '<span class="tk-done">お返し済み</span>' : '<span class="tk-wait">確認中</span>'}<br><small>${escH(r.question)}</small></summary>
+<p class="box-title">出たカード</p><p class="pre">${escH(r.cards)}</p><p class="box-title">鑑定文</p><p class="pre">${escH(r.body)}</p>
+${r.reply ? `<p class="box-title">添削（${ymd(r.replied_at)}）</p><div class="pre tk-reply">${escH(r.reply)}</div>` : "<p><small>3営業日以内にお返しします。</small></p>"}</details>`).join("");
+
+  const html = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>鑑定添削｜星札クロスリーディング講座</title><link rel="icon" href="/cards/17.webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&family=Zen+Old+Mincho:wght@600;700&display=swap"><link rel="stylesheet" href="/assets/style.css">
+<style>.tk input[type=text],.tk input:not([type]),.tk textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit}.tk .box-title{margin-top:16px}.hint{font-size:.85rem;color:var(--muted);margin:0 0 6px}.tk-btn{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:12px 28px;font:inherit;font-weight:700;cursor:pointer}.tk-btn:disabled{opacity:.5}.pre{white-space:pre-wrap;word-break:break-word}.tk-reply{background:var(--accent-soft);padding:12px;border-radius:8px}.tk-done{color:var(--ok);font-weight:700}.tk-wait{color:var(--accent);font-weight:700}.tk-item summary{cursor:pointer;line-height:1.7}.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}.stat b{display:block;font-size:1.4rem}</style></head>
+<body><div class="wrap lesson" style="max-width:760px">
+<div class="lesson-head"><p class="crumb"><a href="/course/">目次</a> ＞ 鑑定添削</p><h1>鑑定添削</h1>
+<p class="meta">講座で学んだ手順で鑑定した文章を提出すると、「問いの設計・星との照合・共鳴スコア・伝え方」に沿って、直しどころと直した例をお返しします。鑑定の当たり外れを判定するものではありません。</p></div>
+${msg}
+<div class="box stat"><div><small>プラン</small><b>${PLAN[plan]}</b></div><div><small>残り</small><b>${left}件</b><small>${quota}件中</small></div><div><small>期限</small><b>${ymd(end - 864e5)}</b><small>まで</small></div></div>
+<p class="hint">1つの問いについて1回展開した鑑定と、その鑑定文（2,000字程度まで）を1件と数えます。直した鑑定文を出し直すときも1件です。期限を過ぎた分・使い切れなかった分の返金や繰り越しはありません。期限の日付が申込み日とずれているときは、案内メールの連絡先までお知らせください。</p>
+${form}
+<h2 class="section-title" style="margin-top:32px">これまでの提出</h2>
+${items || "<p>まだ提出はありません。</p>"}
+<p><a href="/course/">← 目次に戻る</a></p>
+</div></body></html>`;
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "same-origin" } });
+}
+
+// 管理ページ用：添削の一覧（未返却を上に）と、期限の起点の一覧
+async function tensakuAdmin(env, planOfEmail) {
+  try { await tensakuTables(env); } catch { return ""; }
+  const rows = (await env.DB.prepare("SELECT * FROM tensaku ORDER BY (reply IS NOT NULL), at ASC LIMIT 500").all()).results || [];
+  const starts = (await env.DB.prepare("SELECT s.email, s.start_at, (SELECT COUNT(*) FROM tensaku t WHERE t.email = s.email) AS used FROM tensaku_start s ORDER BY s.start_at").all()).results || [];
+  const usedBy = Object.fromEntries(starts.map((s) => [s.email, s.used]));
+  const waiting = rows.filter((r) => !r.reply).length;
+  const body = rows.map((r) => {
+    const plan = planOfEmail(r.email);
+    const quota = TENSAKU_QUOTA[plan] || 0;
+    const due = plus3biz(r.at);
+    const late = !r.reply && Date.now() > due;
+    const mailBody = `受講者様\n\n星札クロスリーディング講座です。${ymd(r.at)}にご提出いただいた鑑定文の添削をお返ししました。\n\n受講ページの「鑑定添削」でご覧ください。\nhttps://course.euphoria-edu.jp/course/tensaku/\n\n星札クロスリーディング講座`;
+    const mail = `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent("【星札クロスリーディング講座】添削をお返ししました")}&body=${encodeURIComponent(mailBody)}`;
+    return `<tr class="${late ? "stuck" : ""}"><td>${r.id}<br><small>${ymd(r.at)}</small><br><small>目安 ${ymd(due)}</small></td><td>${escH(r.email)}<br><small>${quota ? `${usedBy[r.email] || 0}／${quota}件` : "プラン外"}</small></td><td>${escH(r.spread)}</td><td><b>${escH(r.question)}</b><details><summary>カードと鑑定文（${(r.body || "").length}字）</summary><p class="pre">${escH(r.cards)}</p><hr><p class="pre">${escH(r.body)}</p></details></td>
+<td><form method="post"><input type="hidden" name="action" value="reply"><input type="hidden" name="id" value="${r.id}"><textarea name="reply" rows="${r.reply ? 4 : 6}" style="width:100%;min-width:260px">${escH(r.reply || "")}</textarea><br><button>${r.reply ? "直して保存" : "返却する"}</button></form>${r.reply ? `<small>返却：${ymd(r.replied_at)}</small><br><a class="btn" href="${mail}">お知らせメールを作る</a>` : ""}</td></tr>`;
+  }).join("");
+  const st = starts.map((s) => `<tr><td>${escH(s.email)}</td><td>${s.used}件</td><td>${ymd(s.start_at + YEAR - 864e5)}</td><td><form method="post"><input type="hidden" name="action" value="start"><input type="hidden" name="email" value="${escH(s.email)}"><input type="date" name="start" value="${ymd(s.start_at).replace(/\//g, "-")}"><button>起点を直す</button></form></td></tr>`).join("");
+  return `<h2 id="tensaku" style="margin-top:40px">添削の提出（未返却 ${waiting}件）</h2>
+<p>受講ページの「鑑定添削」から届いた提出です。まだ返していないものが上に並びます。土日を除いた3営業日の目安（祝日は含めていません）を過ぎたものは<b>色つき</b>です。<br>添削を書いて「返却する」を押すと、受講者のページに表示されます。そのあと「お知らせメールを作る」でメールの下書きを開いて送ってください。</p>
+<style>.pre{white-space:pre-wrap;word-break:break-word}</style>
+<table><tr><th>受付番号・提出日</th><th>メール・件数</th><th>スプレッド</th><th>問い・鑑定文</th><th>添削（返却）</th></tr>${body || '<tr><td colspan="5">まだ提出はありません</td></tr>'}</table>
+<h3 style="margin-top:28px">添削の期限（1年）の起点</h3>
+<p>はじめは、その人が受講ページに初めてログインした日を起点にしています。申込み日（決済日）に合わせたいときは、日付を選んで「起点を直す」を押してください。期限は起点から1年です。</p>
+<table><tr><th>メール</th><th>使った件数</th><th>期限</th><th>起点</th></tr>${st || '<tr><td colspan="4">まだありません（添削のページを開いた人から並びます）</td></tr>'}</table>`;
 }
