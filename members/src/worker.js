@@ -1,7 +1,7 @@
 // 星札クロスリーディング講座 受講者専用サイト
 //
 // 同じコードを2つの Worker で動かします（設定ファイルだけが違います）。
-//   astro-trial  … 体験コースだけ見られる（AREA = "trial"）
+//   astro-trial  … 体験講座だけ見られる（AREA = "trial"）
 //   astro-course … 本講座のすべてが見られる（AREA = "course"）
 //
 // ログインは Cloudflare Access（メールに届く確認コード）が担当します。
@@ -57,6 +57,7 @@ export default {
     if (path === "/api/me") return json({ email, area, plan });
     if (path === "/api/progress" && request.method === "POST") return saveProgress(request, env, email, area);
     if (path === "/admin" || path.startsWith("/admin/")) return admin(request, env, email, url);
+    if (path.startsWith("/cert-assets/") && !isAdmin(email, env)) return page(404, "ページが見つかりません", "<a href=\"/course/\">目次に戻る</a>");
     if (area === "course" && (path === "/course/tensaku" || path === "/course/tensaku/")) return tensaku(request, env, email, plan, url);
     if (area === "course" && (path === "/course/shitsumon" || path === "/course/shitsumon/")) return shitsumon(request, env, email, url);
 
@@ -199,6 +200,8 @@ function isAdmin(email, env) {
 
 async function admin(request, env, email, url) {
   if (!isAdmin(email, env) || !env.DB) return page(404, "ページが見つかりません", "<a href=\"/course/\">目次に戻る</a>");
+  if (url.pathname === "/admin/cert") return certPage(request, env, url);
+  if (url.pathname === "/admin/cert/seal") return request.method === "POST" ? sealUpload(request, env, url) : certSeal(env);
   if (request.method === "POST") {
     const form = await request.formData();
     const action = String(form.get("action") || "");
@@ -232,6 +235,8 @@ async function admin(request, env, email, url) {
   const by = {};
   for (const p of prog) (by[p.email] = by[p.email] || []).push(p.item);
   const remAt = Object.fromEntries(rem.map((r) => [r.email, r.at]));
+  let certBy = {};
+  try { await certTable(env); certBy = Object.fromEntries(((await env.DB.prepare("SELECT email, no, issued_at FROM certs").all()).results || []).map((c) => [c.email, c])); } catch {}
   const day = (t) => (t ? new Date(t + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, "/") : "－");
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const avg = (rows, k) => (rows.reduce((a, r) => a + (+r[k] || 0), 0) / rows.length).toFixed(1);
@@ -248,7 +253,7 @@ async function admin(request, env, email, url) {
     const next = maxCh ? `第${maxCh}章` : "第1章";
     const body = `受講者様\n\n星札クロスリーディング講座です。その後、学習の調子はいかがですか。\n\n前回は${next}まで進んでいらっしゃいます。1レッスンは約2分の動画とテキストなので、すきま時間に1つだけでも進めてみてください。\n\n受講ページ：https://astro-course.satsuma-nagomien.workers.dev/course/\n\n分からないところがあれば、このメールにそのまま返信してください。\n\n星札クロスリーディング講座`;
     const mail = `mailto:${encodeURIComponent(u.email)}?subject=${encodeURIComponent("【星札クロスリーディング講座】学習の進み具合はいかがですか")}&body=${encodeURIComponent(body)}`;
-    return `<tr class="${stuck ? "stuck" : ""}"><td>${esc(u.email)}</td><td>${PLAN[plan]}</td><td>${day(u.first_at)}</td><td>${day(u.last_at)}<br><small>${idle}日前・${u.visits}回</small></td><td>${maxCh ? `第${maxCh}章` : "－"}</td><td>${tests.length ? tests.map((t) => (t === 8 ? "修了" : t)).join("・") : "－"}</td><td>${items.includes("hoko") ? "○" : "－"}</td><td>${done ? "修了" : stuck ? "<b>止まっています</b>" : "進行中"}</td><td><a class="btn" href="${mail}">催促メールを作る</a><form method="post"><input type="hidden" name="email" value="${esc(u.email)}"><button>送った</button></form><small>前回：${day(remAt[u.email])}</small></td></tr>`;
+    return `<tr class="${stuck ? "stuck" : ""}"><td>${esc(u.email)}</td><td>${PLAN[plan]}</td><td>${day(u.first_at)}</td><td>${day(u.last_at)}<br><small>${idle}日前・${u.visits}回</small></td><td>${maxCh ? `第${maxCh}章` : "－"}</td><td>${tests.length ? tests.map((t) => (t === 8 ? "修了" : t)).join("・") : "－"}</td><td>${items.includes("hoko") ? "○" : "－"}</td><td>${done ? (RANK[plan] >= RANK.standard ? `修了<br><a class="btn" href="/admin/cert?email=${encodeURIComponent(u.email)}">${certBy[u.email] ? "修了証を見る" : "修了証を作る"}</a>${certBy[u.email] ? `<br><small>${certNo(certBy[u.email])}</small>` : ""}` : "修了") : stuck ? "<b>止まっています</b>" : "進行中"}</td><td><a class="btn" href="${mail}">催促メールを作る</a><form method="post"><input type="hidden" name="email" value="${esc(u.email)}"><button>送った</button></form><small>前回：${day(remAt[u.email])}</small></td></tr>`;
   }).join("");
   const tk = (await shitsumonAdmin(env)) + (await tensakuAdmin(env, (e) => planOf(e, env, "course")));
   const html = `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>受講者の進み具合</title>
@@ -500,4 +505,71 @@ async function shitsumonAdmin(env) {
   return `<h2 id="shitsumon" style="margin-top:40px">学習中の質問（未返事 ${waiting}件）</h2>
 <p>受講ページの「学習中の質問」から届いた質問です（全プラン・ひとり月${Q_PER_MONTH}問まで）。まだ返事をしていないものが上に並びます。土日を除いた3営業日の目安（祝日は含めていません）を過ぎたものは<b>色つき</b>です。<br>返事を書いて「返事する」を押すと、受講者のページに表示されます。そのあと「お知らせメールを作る」でメールを送ってください。</p>
 <table><tr><th>受付番号・日付</th><th>メール</th><th>どこについて</th><th>質問</th><th>返事</th></tr>${body || '<tr><td colspan="5">まだ質問はありません</td></tr>'}</table>`;
+}
+
+// ---- 修了証（管理ページから1人ずつ作る。番号は HF-発行年-連番）--------------------
+// certs … 発行した修了証（1人1枚。お名前を直しても番号は変わらない）
+// 証書の背景と角印は /cert-assets/ に置き、管理者だけが読めるようにしている
+async function certTable(env) {
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS certs (no INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL, issued_at INTEGER NOT NULL)"),
+    // 角印の画像はリポジトリに置かず、管理ページから登録してデータベースに入れる
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS cert_files (name TEXT PRIMARY KEY, mime TEXT NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL)"),
+  ]);
+}
+
+async function certSeal(env) { // 管理者だけが呼ぶ（入口で確認済み）
+  await certTable(env);
+  const r = await env.DB.prepare("SELECT mime, data FROM cert_files WHERE name = 'seal'").first();
+  if (!r) return new Response("", { status: 404 });
+  return new Response(Uint8Array.from(atob(r.data), (ch) => ch.charCodeAt(0)), { headers: { "Content-Type": r.mime, "Cache-Control": "private, no-store" } });
+}
+
+async function sealUpload(request, env, url) {
+  const f = await request.formData();
+  const file = f.get("seal");
+  if (file && typeof file === "object" && file.size > 0 && file.size <= 1500000 && /^image\/(png|webp|jpeg)$/.test(file.type)) {
+    const u8 = new Uint8Array(await file.arrayBuffer());
+    let s = "";
+    for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    await certTable(env);
+    await env.DB.prepare("INSERT INTO cert_files (name, mime, data, at) VALUES ('seal', ?1, ?2, ?3) ON CONFLICT(name) DO UPDATE SET mime = ?1, data = ?2, at = ?3").bind(file.type, btoa(s), Date.now()).run();
+  }
+  const back = String(f.get("back") || "");
+  return Response.redirect(new URL("/admin/cert" + (back ? "?email=" + encodeURIComponent(back) : ""), url), 303);
+}
+const certNo = (c) => `HF-${new Date(c.issued_at + 9 * 3600e3).getUTCFullYear()}-${String(c.no).padStart(4, "0")}`;
+const jpDate = (t) => { const d = new Date(t + 9 * 3600e3); return `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; };
+
+async function certPage(request, env, url) {
+  await certTable(env);
+  if (request.method === "POST") {
+    const f = await request.formData();
+    const who = String(f.get("email") || "").trim().toLowerCase();
+    const name = String(f.get("name") || "").trim().slice(0, 40);
+    if (who && name) {
+      await env.DB.prepare("INSERT INTO certs (email, name, issued_at) VALUES (?1, ?2, ?3) ON CONFLICT(email) DO UPDATE SET name = ?2").bind(who, name, Date.now()).run();
+    }
+    return Response.redirect(new URL("/admin/cert?email=" + encodeURIComponent(who), url), 303);
+  }
+  const who = String(url.searchParams.get("email") || "").trim().toLowerCase();
+  const c = who ? await env.DB.prepare("SELECT * FROM certs WHERE email = ?1").bind(who).first() : null;
+  const hasSeal = !!(await env.DB.prepare("SELECT at FROM cert_files WHERE name = 'seal'").first());
+  const sealForm = `<form method="post" action="/admin/cert/seal" enctype="multipart/form-data" style="margin-top:8px"><input type="hidden" name="back" value="${escH(who)}">${hasSeal ? "角印：登録済み（差し替えるときは画像を選んで登録）" : "<b style=\"color:#ffb4a8\">角印がまだ登録されていません。</b>角印の画像（PNG・背景が透明なもの）を選んで登録してください（最初の1回だけ）。"} <input type="file" name="seal" accept="image/png,image/webp,image/jpeg" required> <button>角印を登録</button></form>`;
+  const form = `<form method="post" class="bar"><input type="hidden" name="email" value="${escH(who)}"><label>修了証に載せるお名前 <input name="name" value="${escH(c ? c.name : "")}" required maxlength="40" placeholder="例：星野 花子"></label> <button>${c ? "お名前を直す" : "修了証を作る"}</button></form>`;
+  const head = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>修了証${c ? "｜" + escH(c.name) + "様" : ""}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@600;700&display=swap">
+<style>@page{size:A4 portrait;margin:0}html,body{margin:0}body{font-family:"Yu Mincho","YuMincho","Zen Old Mincho","BIZ UDMincho",serif;color:#1d2a5a;background:#ddd}
+.tools{font-family:"Yu Gothic",sans-serif;background:#1c2a45;color:#fff;padding:14px 18px;line-height:1.8}.tools a{color:#f5d98b}.bar input{font:inherit;padding:4px 8px;width:16em}.bar button,.print{font:inherit;padding:6px 14px;margin-left:6px;cursor:pointer}
+.page{position:relative;width:210mm;height:297mm;margin:16px auto;background:#fff url("/cert-assets/bg.jpg") center/100% 100% no-repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+.f{position:absolute;display:flex;align-items:flex-end;white-space:nowrap;font-weight:600}
+.name{left:41.6mm;width:114.5mm;top:137mm;height:10.5mm;justify-content:center;font-size:8.5mm;letter-spacing:.15em}
+.date,.issuer,.no{left:83mm;width:66mm;height:6mm;justify-content:center;font-size:4.2mm}
+.date{top:204.6mm}.issuer{top:214.3mm;height:10.5mm;font-size:3.8mm;flex-direction:column;align-items:center;justify-content:flex-end;line-height:1.35}
+.no{top:233mm;font-family:Georgia,"Yu Mincho",serif;letter-spacing:.08em}
+.seal{position:absolute;left:139mm;top:211.5mm;width:16mm;height:16mm;opacity:.88;mix-blend-mode:multiply;transform:rotate(-1.5deg)}
+@media print{.tools{display:none}body{background:none}.page{margin:0;box-shadow:none}}</style></head><body>`;
+  const tools = `<div class="tools"><b>修了証</b>　${escH(who)}　<a href="/admin/">← 管理ページへ戻る</a><br>${form}${sealForm}${c ? `<p style="margin:8px 0 0">証書番号 ${certNo(c)}・発行日 ${jpDate(c.issued_at)}。<button class="print" onclick="print()">印刷・PDFに保存</button>　印刷の画面で「送信先：PDFに保存」を選ぶとPDFになります（用紙A4・余白なし・背景のグラフィックをオン）。PDFは受講者にメールで送り、紙をご希望の方には印刷して郵送してください。</p>` : "<p style=\"margin:8px 0 0\">お名前を入れて「修了証を作る」を押すと、証書番号と発行日（今日）が決まります。お名前は、あとから直せます（番号と発行日は変わりません）。</p>"}</div>`;
+  const page = c ? `<div class="page"><div class="f name"><span>${escH(c.name)}</span></div><div class="f date"><span>${jpDate(c.issued_at)}</span></div><div class="f issuer"><span>株式会社ユーフォリア</span><span>代表取締役　北薗 純子</span></div>${hasSeal ? '<img class="seal" src="/admin/cert/seal" alt="株式会社ユーフォリア之印">' : ""}<div class="f no"><span>${certNo(c)}</span></div></div>` : "";
+  return new Response(head + tools + page + "</body></html>", { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 }

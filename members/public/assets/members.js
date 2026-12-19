@@ -13,7 +13,7 @@
     { href: "/trial/03.html", t: "体験ワーク：1枚引きを星で照らす" }
   ];
 
-  // 本講座 全8章。各レッスン：[タイトル, 要点の配列, ワーク]。1章の1〜3は体験コースのページを使う
+  // 本講座 全8章。各レッスン：[タイトル, 要点の配列, ワーク]。1章の1〜3は体験講座のページを使う
   var CH = [
     { t: "二つの体系の地図", d: "タロット78枚の構造と占星術の全体像", ls: [
       ["はじめに：タロットと星はなぜ組み合わせられるのか", "/trial/01.html"],
@@ -138,8 +138,8 @@
 
   // ---- ヘッダーとフッター ----
   var header = el("header", { "class": "site-header" },
-    '<div class="inner"><a class="brand" href="' + (isCourse || onCourseSite ? "/course/" : "/trial/") + '">星札クロスリーディング講座<small>' + (isCourse || onCourseSite ? "受講者専用ページ" : "体験コース") + '</small></a>' +
-    '<nav class="site-nav">' + (isCourse || onCourseSite ? '<a href="/course/">目次</a>' : '<a href="/trial/">体験コース</a><a href="' + LP + '" target="_blank" rel="noopener">本講座のご案内</a>') +
+    '<div class="inner"><a class="brand" href="' + (isCourse || onCourseSite ? "/course/" : "/trial/") + '">星札クロスリーディング講座<small>' + (isCourse || onCourseSite ? "受講者専用ページ" : "体験講座") + '</small></a>' +
+    '<nav class="site-nav">' + (isCourse || onCourseSite ? '<a href="/course/">目次</a>' : '<a href="/trial/">体験講座</a><a href="' + LP + '" target="_blank" rel="noopener">本講座のご案内</a>') +
     '<a href="/cdn-cgi/access/logout">ログアウト</a></nav></div>');
   document.body.insertBefore(header, document.body.firstChild);
   var footer = el("footer", { "class": "site-footer" }, '<div class="inner"><span>© 星札クロスリーディング講座｜株式会社ユーフォリア</span><span id="who"></span></div>');
@@ -209,13 +209,13 @@
     mountVideos(root);
   }
 
-  // ---- 体験コースの各レッスン ----
+  // ---- 体験講座の各レッスン ----
   var main = document.querySelector("main.lesson");
   if (main && path.indexOf("/trial/") === 0) {
     var idx = TRIAL.findIndex(function (l) { return bare(l.href) === path; });
     var layout = el("div", { "class": "wrap lesson-layout" });
     var side = el("nav", { "class": "sidebar", "aria-label": "レッスン一覧" },
-      (onCourseSite ? '<h2><a href="/course/chapter.html?c=1">第1章</a></h2><ol>' : "<h2>体験コース</h2><ol>") + TRIAL.map(function (l, i) {
+      (onCourseSite ? '<h2><a href="/course/chapter.html?c=1">第1章</a></h2><ol>' : "<h2>体験講座</h2><ol>") + TRIAL.map(function (l, i) {
         return '<li><a href="' + l.href + '"' + (i === idx ? ' aria-current="page"' : "") + '><span class="num">' + (i + 1) + "</span>" + esc(l.t) + "</a></li>";
       }).join("") + "</ol>");
     main.parentNode.insertBefore(layout, main);
